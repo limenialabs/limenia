@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LIMENIA · App</title>
+  <meta name="theme-color" content="#050505">
+  <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 21'%3E%3Crect width='15' height='21' fill='%23050505'/%3E%3Cg fill='%23EDEDE8'%3E%3Crect x='0.5' y='0.5' width='14' height='2.2' rx='1'/%3E%3Crect x='0.5' y='3' width='2.2' height='17' rx='1'/%3E%3Crect x='12.3' y='3' width='2.2' height='17' rx='1'/%3E%3C/g%3E%3C/svg%3E">
+</head>
+<body data-page="app">
+<!--NAV-->
+<main id="main" class="sub">
+  <div class="wrap">
+    <header class="page-head">
+      <p class="micro app-mark"><span class="gate-mark" aria-hidden="true"></span><span data-i18n="app.mark">Gate status: simulated locally</span></p>
+      <h1 class="h2" data-i18n="app.title">App</h1>
+      <p class="sub" data-i18n="app.sub">Policy, verification, the gate log and the attack lab. Reading needs no wallet.</p>
+    </header>
+    <div class="tabs" role="tablist" aria-label="App">
+      <button role="tab" id="t-policy" aria-controls="p-policy" aria-selected="true" data-i18n="app.tab.policy">Policy</button>
+      <button role="tab" id="t-verify" aria-controls="p-verify" aria-selected="false" tabindex="-1" data-i18n="app.tab.verify">Verify</button>
+      <button role="tab" id="t-log" aria-controls="p-log" aria-selected="false" tabindex="-1" data-i18n="app.tab.log">Gate log</button>
+      <button role="tab" id="t-lab" aria-controls="p-lab" aria-selected="false" tabindex="-1" data-i18n="app.tab.lab">Attack lab</button>
+    </div>
+
+    <section role="tabpanel" id="p-policy" aria-labelledby="t-policy" class="panel">
+      <h2 class="h3" data-i18n="app.policy.h">Edit your policy</h2>
+      <form class="policy-form card" data-policy novalidate>
+        <label><span data-i18n="role.maxPerTx">Max per payment (USDC)</span><input type="number" inputmode="numeric" min="0" id="a-max"></label>
+        <label><span data-i18n="role.dailyCap">Daily cap (USDC)</span><input type="number" inputmode="numeric" min="0" id="a-cap"></label>
+        <label><span data-i18n="role.delay">New-address delay (minutes)</span><input type="number" inputmode="numeric" min="0" id="a-delay"></label>
+        <label class="full"><span data-i18n="role.allowlist">Allowlist, one address per line</span><textarea rows="3" id="a-allow" spellcheck="false" class="mono"></textarea></label>
+        <p class="msg full" data-policy-msg role="status"></p>
+        <div class="row full">
+          <button type="submit" class="btn" data-i18n="app.policy.validate">Validate</button>
+          <button type="button" class="btn ghost" data-policy-test data-i18n="app.policy.test">Test against last 20 attempts</button>
+          <button type="button" class="btn ghost" data-policy-export data-i18n="app.policy.export">Export policy.json</button>
+          <label class="btn ghost file"><span data-i18n="app.policy.import">Import policy.json</span><input type="file" accept="application/json,.json" data-policy-import class="sr-only"></label>
+        </div>
+        <div class="row full">
+          <button type="button" class="btn ghost" aria-disabled="true" aria-describedby="pub-note" data-i18n="app.policy.publish">Publish policy on chain</button>
+          <span class="chip planned" data-i18n="label.planned">PLANNED</span>
+          <p class="note" id="pub-note" data-i18n="app.write.needWallet">Writes need a connected wallet on the right network. On-chain publishing is planned.</p>
+        </div>
+      </form>
+    </section>
+
+    <section role="tabpanel" id="p-verify" aria-labelledby="t-verify" class="panel" hidden>
+      <h2 class="h3" data-i18n="app.verify.h">Verify a contract</h2>
+      <p class="note"><span class="chip planned" data-i18n="label.planned">PLANNED</span> <span data-i18n="verify.planned">Verification is planned. Nothing is submitted from this page yet.</span></p>
+      <p><a class="btn ghost" href="/verify" data-i18n="app.verify.go">Open Verify</a></p>
+    </section>
+
+    <section role="tabpanel" id="p-log" aria-labelledby="t-log" class="panel" hidden>
+      <h2 class="h3" data-i18n="log.title">Gate log</h2>
+      <p class="note"><span data-i18n="log.sub">Hash-chained in this browser. Newest first.</span> <span data-log-count class="mono"></span></p>
+      <div class="row">
+        <button type="button" class="btn ghost" data-app-verify data-i18n="log.verify">Verify chain</button>
+        <button type="button" class="btn ghost" data-app-export data-i18n="log.export">Export JSON</button>
+        <button type="button" class="btn ghost" data-app-clear data-i18n="log.clear">Clear log</button>
+        <span class="mono" data-app-verify-msg role="status"></span>
+      </div>
+      <div class="table-wrap"><table class="log-table"><thead><tr><th>#</th><th data-i18n="col.time">Time</th><th data-i18n="col.verdict">Verdict</th><th data-i18n="col.rule">Rule</th><th>sha</th><th data-i18n="log.prev">prev</th></tr></thead><tbody data-app-log></tbody></table></div>
+    </section>
+
+    <section role="tabpanel" id="p-lab" aria-labelledby="t-lab" class="panel" hidden>
+      <h2 class="h3" data-i18n="app.lab.h">Attack lab</h2>
+      <p class="note"><span data-i18n="app.lab.sub">Every named scenario, run through the same local engine as the landing demo.</span> <span data-i18n="app.lab.note">Lab runs are evaluated here with your current policy. They are not written to the gate log.</span></p>
+      <p><button type="button" class="btn" data-lab-all data-i18n="app.lab.runAll">Run all</button> <span class="chip sim" data-i18n="label.sim">SIM-TESTED</span></p>
+      <ul class="lab-list" data-lab></ul>
+    </section>
+  </div>
+</main>
+<!--FOOTER-->
+<script type="module" src="/src/pages/app.js"></script>
+</body>
+</html>

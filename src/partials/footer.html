@@ -1,0 +1,39 @@
+<footer class="footer" id="footer">
+  <div class="footer-sill" data-anchor="footer" aria-hidden="true"></div>
+  <div class="wrap footer-in">
+    <div class="footer-brand">
+      <span class="brand-word">LIMENIA</span>
+      <p class="footer-note" data-i18n="footer.note">Pre-release. Not audited. Do not protect real funds with it yet.</p>
+    </div>
+    <div class="footer-ca" data-ca-slot></div>
+    <ul class="footer-links">
+      <li><a href="/docs" data-i18n="footer.docs">Docs</a></li>
+      <li><a href="/docs#api" data-i18n="footer.api">API</a></li>
+      <li><a href="/api/health" data-i18n="footer.status">Status</a></li>
+      <li data-footer-github></li>
+    </ul>
+    <div class="footer-row">
+      <div class="socials" data-footer-socials></div>
+      <div class="footer-langs" role="group" data-i18n-attr="aria-label:nav.lang" aria-label="Language">
+        <button type="button" data-set-lang="en" lang="en" aria-pressed="false">English</button>
+        <button type="button" data-set-lang="zh-Hans" lang="zh-Hans" aria-pressed="false">中文</button>
+        <button type="button" data-set-lang="ko" lang="ko" aria-pressed="false">한국어</button>
+      </div>
+    </div>
+  </div>
+</footer>
+<button class="cg-launch" type="button" aria-expanded="false" aria-controls="cg" data-cg-open><span class="status-dot" data-cg-dot aria-hidden="true"></span><span data-i18n="c.open">Ask the concierge</span></button>
+<section class="cg-panel" id="cg" data-lenis-prevent hidden aria-labelledby="cg-title">
+  <div class="cg-head">
+    <span class="t"><span class="status-dot" data-cg-dot aria-hidden="true"></span><span id="cg-title" data-i18n="c.title">Concierge</span> <span class="st" data-cg-status data-i18n="c.resting">resting</span></span>
+    <button class="icon-btn" type="button" data-cg-close data-i18n-attr="aria-label:c.close" aria-label="Close concierge"><svg viewBox="0 0 18 18" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14"/></svg></button>
+  </div>
+  <div class="cg-log" data-cg-log aria-live="polite"><p class="cg-msg" data-i18n="c.hello">I answer from this page and the registry. Ask about a verdict, a rule or a label.</p></div>
+  <form class="cg-form" data-cg-form>
+    <label class="sr-only" for="cg-q" data-i18n="c.label">Your question</label>
+    <input id="cg-q" type="text" maxlength="600" autocomplete="off" data-i18n-attr="placeholder:c.placeholder" placeholder="Ask about a verdict, a rule or a label">
+    <button class="btn" type="submit" data-i18n="c.send">Ask</button>
+  </form>
+</section>
+<div class="toast" role="status" aria-live="polite" data-toast></div>
+<div class="sr-only" aria-live="polite" data-announce></div>

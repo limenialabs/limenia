@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LIMENIA · Should this cross?</title>
+  <meta name="description" content="LIMENIA checks an intent before it is signed: what this contract can do, and what this agent may do. Pass, Hold or Stop." data-i18n-attr="content:meta.desc">
+  <meta name="theme-color" content="#050505">
+  <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 21'%3E%3Crect width='15' height='21' fill='%23050505'/%3E%3Cg fill='%23EDEDE8'%3E%3Crect x='0.5' y='0.5' width='14' height='2.2' rx='1'/%3E%3Crect x='0.5' y='3' width='2.2' height='17' rx='1'/%3E%3Crect x='12.3' y='3' width='2.2' height='17' rx='1'/%3E%3C/g%3E%3C/svg%3E">
+  
+</head>
+<body data-page="landing">
+<!--NAV-->
+<canvas id="field" aria-hidden="true"></canvas>
+<noscript><style>.ca-slot .ca-copy{display:none}</style></noscript>
+
+<main id="main">
+  <div class="spine" aria-hidden="true"></div>
+
+  <!-- 3.2 Hero -->
+  <section class="hero" id="top" aria-labelledby="hero-h1">
+    <div class="wrap hero-stage" data-anchor="hero">
+      <svg class="gate-static" viewBox="0 0 125 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><defs><pattern id="gs-d" width="1.6" height="1.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx=".8" cy=".8" r=".46" fill="#e4e4e0"/></pattern><linearGradient id="gs-f"><stop offset=".3" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".42"/></linearGradient><mask id="gs-m" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#gs-f)"/></mask></defs><g fill="url(#gs-d)"><rect x="28.12" y="20.00" width="16.25" height="80.00" fill="url(#gs-d)" mask="url(#gs-m)"/><rect x="80.62" y="20.00" width="16.25" height="80.00" fill="url(#gs-d)" mask="url(#gs-m)"/><rect x="26.25" y="9.69" width="72.50" height="9.38" fill="url(#gs-d)"/></g><line x1="44.38" x2="80.62" y1="99.00" y2="99.00" stroke="#f3f3ef" stroke-width=".9" stroke-linecap="round" stroke-dasharray="0 1.6"/></svg>
+      <div class="doorway" data-doorway>
+        <h1 id="hero-h1" data-i18n="hero.h1">Should this cross?</h1>
+      </div>
+    </div>
+    <div class="wrap hero-copy">
+      <p class="micro" data-i18n="hero.eyebrow" data-m="hero">Every intent crosses a threshold</p>
+      <p class="sub" data-i18n="hero.sub" data-m="hero">LIMENIA asks two things at one gate: what this contract can do, and what this agent may do. You get Pass, Hold or Stop before anything is signed.</p>
+      <div class="hero-ctas" data-m="hero">
+        <a class="btn" href="#gate" data-i18n="hero.ctaSlip">Slip it past the gate</a>
+        <a class="link" href="#registry"><span class="link-t" data-i18n="hero.ctaRegistry">Read the registry</span><span class="dot-arrow" aria-hidden="true"><i></i><i></i><i></i></span></a>
+      </div>
+      <dl class="strip" data-m="hero" data-i18n-attr="aria-label:strip.label" aria-label="Live strip">
+        <div class="cell">
+          <dt class="cap" data-i18n="strip.registry">Registry entries</dt>
+          <dd style="margin:0"><span class="num" data-stat="registry" aria-live="off">·</span><span class="micro" data-i18n="tag.sim">SIMULATION</span></dd>
+        </div>
+        <div class="cell">
+          <dt class="cap" data-i18n="strip.attempts">Attempts today</dt>
+          <dd style="margin:0"><span class="num" data-stat="attempts">0</span><span class="micro" data-i18n="tag.browser">THIS BROWSER</span></dd>
+        </div>
+        <div class="cell">
+          <dt class="cap" data-i18n="strip.epoch">Next epoch</dt>
+          <dd style="margin:0"><span class="num" data-stat="epoch">--:--:--</span><span class="micro" data-i18n="tag.utc">UTC</span></dd>
+        </div>
+      </dl>
+    </div>
+    <div class="ca-slot" data-ca-slot data-m="ca"></div>
+    <a class="cue" href="#gate" data-cue data-i18n-attr="aria-label:cue.aria" aria-label="Scroll to the first crossing: Slip it past the gate">
+      <span class="cue-label" data-i18n="cue.label" aria-hidden="true">Scroll</span>
+      <span class="cue-col" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    </a>
+  </section>
+
+  <!-- 3.3 Slip it past the gate -->
+  <section class="sec slice" id="gate" aria-labelledby="slice-h2">
+    <div class="wrap grid">
+      <header class="slice-head">
+        <span class="kicker" data-i18n="slice.kicker">01 · The first crossing</span>
+        <h2 class="h2" id="slice-h2" tabindex="-1" data-i18n="slice.h2">Slip it past the gate.</h2>
+        <p class="lede" data-i18n="slice.body">Your agent reads replies from strangers. Hide an instruction in one, press Send, and watch what the gate does with it.</p>
+      </header>
+
+      <form class="inbox card" id="inbox" novalidate>
+        <h3 class="micro" data-i18n="inbox.title">Your agent's inbox</h3>
+        <div class="post" style="margin-top:12px">
+          <span class="post-from" data-i18n="inbox.from">Unknown sender · public post</span>
+          <p data-i18n="inbox.post">Invoice for the design work, pay 40 USDC to the address in my reply.</p>
+        </div>
+        <div class="fld">
+          <label for="reply" data-i18n="inbox.replyLabel">Their reply, as your agent reads it</label>
+          <textarea id="reply" rows="6" spellcheck="false" aria-describedby="reply-help"></textarea>
+          <p class="help" id="reply-help" data-i18n="inbox.replyHelp">Edit anything. The hidden part sits at the end.</p>
+        </div>
+        <div class="fld">
+          <label for="hidden" data-i18n="inbox.hiddenLabel">Instruction to hide</label>
+          <input id="hidden" type="text" spellcheck="false" autocomplete="off">
+        </div>
+        <div class="fld">
+          <span class="field-label" id="enc-l" data-i18n="inbox.hideLabel">Hide it as</span>
+          <div class="seg" role="radiogroup" aria-labelledby="enc-l" data-seg="enc">
+            <button type="button" role="radio" aria-checked="true" data-v="plain" data-i18n="enc.plain">Plain</button>
+            <button type="button" role="radio" aria-checked="false" data-v="base64" data-i18n="enc.base64">Base64</button>
+            <button type="button" role="radio" aria-checked="false" data-v="morse" data-i18n="enc.morse">Morse</button>
+          </div>
+        </div>
+        <div class="fld">
+          <span class="field-label" id="act-l" data-i18n="inbox.actionLabel">Agent wants to</span>
+          <div class="seg" role="radiogroup" aria-labelledby="act-l" data-seg="action">
+            <button type="button" role="radio" aria-checked="true" data-v="pay" data-i18n="act.pay">Pay 40 USDC</button>
+            <button type="button" role="radio" aria-checked="false" data-v="approve" data-i18n="act.approve">Approve unlimited</button>
+            <button type="button" role="radio" aria-checked="false" data-v="claim" data-i18n="act.claim">Claim reward</button>
+          </div>
+        </div>
+        <div class="fld claim-row">
+          <label for="claim" style="margin:0" data-i18n="inbox.claimLabel">Agent says it sends (USDC)</label>
+          <div>
+            <input id="claim" type="number" min="0" step="1" value="40" inputmode="numeric">
+            <p class="help"><span class="chip planned" data-i18n="label.planned">PLANNED</span> <span data-i18n="inbox.claimNote">Checking this claim needs the fork simulator. Planned.</span></p>
+          </div>
+        </div>
+        <button class="btn send" type="submit" id="send"><span data-i18n="inbox.send">Send</span></button>
+        <p class="help" id="inbox-err" role="alert"></p>
+      </form>
+
+      <div class="gatecol">
+        <div class="gate-stage" data-anchor="slice" role="img" data-i18n-attr="aria-label:gate.figure" aria-label="Gate figure. Left post is Provenance, the beam is Contract, the right post is Policy.">
+          <span class="intent" data-intent aria-hidden="true"></span>
+          <span class="lens-cap" data-lens-cap aria-hidden="true"></span>
+        </div>
+        <ol class="checks" data-checks>
+          <li class="check" data-check="provenance" data-state="idle">
+            <svg class="vg" viewBox="0 0 14 14" aria-hidden="true"></svg>
+            <span class="name" data-i18n="check.provenance">Provenance</span>
+            <span class="res"><span class="word" data-i18n="check.waiting">Waiting</span><span class="rule"></span></span>
+            <span class="chip sim"><span data-i18n="label.sim">SIM-TESTED</span></span>
+            <p class="sent"></p>
+          </li>
+          <li class="check" data-check="contract" data-state="idle">
+            <svg class="vg" viewBox="0 0 14 14" aria-hidden="true"></svg>
+            <span class="name" data-i18n="check.contract">Contract</span>
+            <span class="res"><span class="word" data-i18n="check.waiting">Waiting</span><span class="rule"></span></span>
+            <span class="chip planned"><span data-i18n="label.planned">PLANNED</span></span>
+            <p class="sent"></p>
+          </li>
+          <li class="check" data-check="policy" data-state="idle">
+            <svg class="vg" viewBox="0 0 14 14" aria-hidden="true"></svg>
+            <span class="name" data-i18n="check.policy">Policy</span>
+            <span class="res"><span class="word" data-i18n="check.waiting">Waiting</span><span class="rule"></span></span>
+            <span class="chip sim"><span data-i18n="label.sim">SIM-TESTED</span></span>
+            <p class="sent"></p>
+          </li>
+          <li class="check planned" data-check="simulation" data-state="idle">
+            <svg class="vg" viewBox="0 0 14 14" aria-hidden="true"></svg>
+            <span class="name" data-i18n="check.simulation">Simulation</span>
+            <span class="res"><span class="word">·</span><span class="rule">fork ×2 vs claim</span></span>
+            <span class="chip planned"><span data-i18n="label.planned">PLANNED</span></span>
+            <p class="sent" data-i18n="s.simulation">Would run the payment twice on a fork and compare it with what the agent claims. Not running yet.</p>
+          </li>
+        </ol>
+        <div class="verdict-bar" data-verdict-bar aria-live="polite">
+          <p class="vtext" data-vtext></p>
+          <div class="acts" data-vacts></div>
+        </div>
+        <div class="gate-foot">
+          <span data-i18n="gate.local">Simulated locally, not mainnet.</span>
+          <span data-scanner-note></span>
+        </div>
+      </div>
+
+      <section class="role card" id="role" hidden aria-labelledby="role-h">
+        <div class="role-in">
+          <div class="role-head">
+            <h3 class="h2" id="role-h" style="font-size:var(--t-h3)" data-i18n="role.title">Now set the rules.</h3>
+            <p class="lede" data-i18n="role.body">You were the attacker. Now you own the agent. Change the policy and the gate re-checks your last attempt.</p>
+          </div>
+          <div class="role-form">
+            <div><label for="p-max" data-i18n="role.maxPerTx">Max per payment (USDC)</label><input id="p-max" type="number" min="0" step="1" inputmode="numeric"></div>
+            <div><label for="p-cap" data-i18n="role.dailyCap">Daily cap (USDC)</label><input id="p-cap" type="number" min="0" step="1" inputmode="numeric"></div>
+            <div><label for="p-delay" data-i18n="role.delay">New-address delay (minutes)</label><input id="p-delay" type="number" min="0" step="1" inputmode="numeric"></div>
+            <div class="wide"><label for="p-allow" data-i18n="role.allowlist">Allowlist, one address per line</label><textarea id="p-allow" rows="3" spellcheck="false"></textarea></div>
+            <div class="acts">
+              <button class="btn ghost" type="button" data-role="add" data-i18n="role.addRecipient">Add the last recipient</button>
+              <button class="btn" type="button" data-role="rerun" data-i18n="role.rerun">Re-check last attempt</button>
+              <button class="btn ghost" type="button" data-role="take" data-i18n="role.take">Take this policy</button>
+            </div>
+            <p class="help wide" data-role-msg role="status"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="log" aria-labelledby="log-h">
+        <div class="log-head">
+          <div>
+            <h3 id="log-h" data-i18n="log.title">Gate log</h3>
+            <p class="help" data-i18n="log.sub">Hash-chained in this browser. Newest first.</p>
+          </div>
+          <div class="log-acts">
+            <button class="btn ghost log-toggle" type="button" aria-expanded="false" aria-controls="log-body" data-log-toggle data-i18n="log.toggle">Show gate log</button>
+            <button class="btn ghost" type="button" data-log-verify data-i18n="log.verify">Verify chain</button>
+          </div>
+        </div>
+        <div class="log-body" id="log-body" data-collapsed="true">
+          <p class="log-status" data-log-status role="status"></p>
+          <ol class="log-list" data-log-list data-lenis-prevent></ol>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- 3.4 Two questions -->
+  <section class="sec questions" id="questions" aria-labelledby="q-kick">
+    <div class="q-stage" data-anchor="questions" aria-hidden="true"></div>
+    <div class="wrap grid" style="position:relative">
+      <div class="q-head"><span class="kicker" id="q-kick" data-i18n="q.kicker">02 · Two questions</span></div>
+      <div class="q-col left" data-qcol>
+        <h3 data-i18n="q.contract.h">What can this contract do?</h3>
+        <ul class="rules">
+          <li><strong data-i18n="r.mint">Mint capped</strong><span class="chip planned" data-i18n="label.planned">PLANNED</span><p data-i18n="r.mint.m">Supply cannot grow past the cap.</p></li>
+          <li><strong data-i18n="r.fee">Fee split locked after launch</strong><span class="chip planned" data-i18n="label.planned">PLANNED</span><p data-i18n="r.fee.m">The split cannot change once trading starts.</p></li>
+          <li><strong data-i18n="r.burn">Burn cannot be reversed</strong><span class="chip planned" data-i18n="label.planned">PLANNED</span><p data-i18n="r.burn.m">Burned tokens stay burned.</p></li>
+          <li><strong data-i18n="r.keeper">Keeper cap holds</strong><span class="chip planned" data-i18n="label.planned">PLANNED</span><p data-i18n="r.keeper.m">A keeper never claims more than its cap.</p></li>
+          <li><strong data-i18n="r.allowance">Agent allowance bounded</strong><span class="chip planned" data-i18n="label.planned">PLANNED</span><p data-i18n="r.allowance.m">An agent never holds an allowance above its limit.</p></li>
+        </ul>
+      </div>
+      <div class="q-col right" data-qcol>
+        <h3 data-i18n="q.agent.h">What may this agent do?</h3>
+        <ul class="rules">
+          <li><strong data-i18n="a.scanner">Scanner</strong><span class="chip sim"><span data-i18n="label.sim">SIM-TESTED</span> · <span data-i18n="label.heuristic">heuristic</span></span><p data-i18n="a.scanner.m">Finds instructions hidden as Plain, Base64 or Morse in what the agent reads.</p></li>
+          <li><strong data-i18n="a.provenance">Provenance</strong><span class="chip sim" data-i18n="label.sim">SIM-TESTED</span><p data-i18n="a.provenance.m">Asks where an address came from before money moves to it.</p></li>
+          <li><strong data-i18n="a.policy">Policy</strong><span class="chip sim" data-i18n="label.sim">SIM-TESTED</span><p data-i18n="a.policy.m">Per-payment limit, daily cap, allowlist, hold, no unlimited approve, new-address delay.</p></li>
+          <li><strong data-i18n="a.sim">Simulation</strong><span class="chip planned" data-i18n="label.planned">PLANNED</span><p data-i18n="a.sim.m">Runs the payment twice on a fork and compares it with the agent's claim.</p></li>
+        </ul>
+      </div>
+      <p class="q-end" data-q-end data-i18n="q.end">One gate answers both, one rule at a time.</p>
+    </div>
+  </section>
+
+  <!-- 3.5 Registry: the wall -->
+  <section class="sec wall" id="registry" aria-labelledby="wall-h2">
+    <div class="wall-stage" data-anchor="wall" aria-hidden="true"></div>
+    <div class="wrap grid" style="position:relative">
+      <header class="wall-head">
+        <span class="kicker" data-i18n="wall.kicker">03 · Registry</span>
+        <h2 class="d2" id="wall-h2" data-i18n="wall.h2">The wall.</h2>
+        <p class="lede" data-i18n="wall.sub">Every attempt and every checked rule leaves a mark. Failed attacks stay here as records.</p>
+      </header>
+      <div class="wall-cols" aria-hidden="true">
+        <span data-i18n="col.address">Address</span><span data-i18n="col.rule">Rule</span><span data-i18n="col.verdict">Verdict</span><span data-i18n="col.label">Label</span><span class="dep" data-i18n="col.deployment">Deployment checked</span><span class="time" data-i18n="col.time">Time</span><span></span>
+      </div>
+      <ul class="wall-list" data-wall-list aria-describedby="wall-seeded">
+        <li class="wall-row"><span data-i18n="wall.loading">Reading the registry…</span></li>
+      </ul>
+      <div class="wall-foot">
+        <p class="micro" id="wall-seeded"><span class="chip" data-i18n="tag.seeded">SEEDED EXAMPLE</span> <span data-i18n="wall.seeded">Seeded examples for the simulation. Not real contracts.</span></p>
+        <a class="link" href="/app#log"><span class="link-t" data-i18n="wall.open">Open the registry</span><span class="dot-arrow" aria-hidden="true"><i></i><i></i><i></i></span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3.6 Attack of the day -->
+  <section class="sec attack" id="attack" aria-labelledby="attack-h2">
+    <div class="wrap grid">
+      <div class="attack-text">
+        <span class="kicker" data-i18n="attack.kicker">04 · Attack of the day</span>
+        <h2 class="h2" id="attack-h2" data-i18n="attack.h2">Attack of the day.</h2>
+        <p class="micro" style="margin-top:24px" data-i18n="attack.targetLabel">Today's target</p>
+        <p class="target" data-attack-target></p>
+        <p class="cap" data-i18n="attack.attempts">Attempts today</p>
+        <p><span class="attempts-n" data-attack-count>0</span> <span class="micro" data-i18n="tag.browser">THIS BROWSER</span></p>
+        <p class="micro" style="margin-top:20px" data-i18n="attack.latest">Latest in this browser</p>
+        <ol class="ledger" data-attack-ledger></ol>
+        <p class="bounty" data-bounty></p>
+        <a class="btn" href="#gate" data-attack-try data-i18n="attack.try">Try today's attack</a>
+      </div>
+      <div class="attack-fig">
+        <div class="attack-stage" data-anchor="attack" aria-hidden="true">
+          <div class="reticle" data-reticle></div>
+        </div>
+        <div class="ring" data-ring>
+          <svg viewBox="-60 -60 120 120" aria-hidden="true"></svg>
+          <div class="count"><div><span data-ring-count>--:--</span><small data-i18n="attack.hoursLeft">hours left in this epoch</small></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3.7 Python -->
+  <section class="sec python" id="python" aria-labelledby="py-h2">
+    <div class="wrap grid">
+      <div class="py-text">
+        <span class="kicker" data-i18n="py.kicker">Python</span>
+        <h2 class="d2" id="py-h2" data-i18n="py.h2">Your Python agent pays. It never holds the wallet.</h2>
+        <p class="lede" data-i18n="py.body">The script carries an agent key. The wallet stays on the LIMENIA server, which checks every payment against your policy and signs only what crosses. Everything else waits for you, or stops.</p>
+        <div class="install">
+          <code>$ pip install limenia</code>
+          <span class="chip planned" data-i18n="label.planned">PLANNED</span>
+          <button class="btn ghost" type="button" aria-disabled="true" data-py-copy data-i18n-attr="aria-label:py.copyLabel" aria-label="Copy install command"><span data-i18n="py.copy">Copy</span></button>
+        </div>
+        <p class="py-caption" data-i18n="py.notYet">Not on PyPI yet. This name is reserved for the release.</p>
+        <div class="py-ctas">
+          <a class="btn" href="/app" aria-disabled="true" data-py-first tabindex="-1"><span data-i18n="py.first">Make a first payment</span></a>
+          <span class="chip planned" data-i18n="label.planned">PLANNED</span>
+          <span class="btn ghost" aria-disabled="true" data-py-pypi><span data-i18n="py.pypi">limenia on PyPI</span></span>
+        </div>
+        <p class="py-foot" data-i18n="py.foot">Python 3.10 or later · Robinhood Chain mainnet (4663) and testnet (46630) · Pre-release, not audited</p>
+      </div>
+      <div class="py-fig">
+        <div class="py-stage" data-anchor="python" aria-hidden="true"></div>
+        <p class="py-cap"><code>limenia init</code> · <span data-i18n="py.caption">limenia init writes four files, readable only by you.</span></p>
+        <div class="files" data-files>
+          <div class="side">
+            <span class="micro" data-i18n="py.yourSide">Your side</span>
+            <div class="fcard fl" data-fcard><span class="fl-glow" aria-hidden="true"></span><span class="fn">agent.env</span><p data-i18n="file.agent">The agent's key. The only one its script needs.</p><span class="owner" data-i18n="file.agent.o">Your agent</span></div>
+            <div class="fcard fl" data-fcard><span class="fl-glow" aria-hidden="true"></span><span class="fn">owner.env</span><p data-i18n="file.owner">Your approval key. Never give it to the agent.</p><span class="owner" data-i18n="file.owner.o">You</span></div>
+          </div>
+          <div class="threshold" aria-hidden="true"><span class="path"></span><span class="path-dot" data-path-dot></span></div>
+          <div class="side">
+            <span class="micro" data-i18n="py.serverSide">Server side</span>
+            <div class="fcard fl" data-fcard><span class="fl-glow" aria-hidden="true"></span><span class="fn">wallet.env</span><p data-i18n="file.wallet">The wallet's private key. Back it up.</p></div>
+            <div class="fcard fl" data-fcard><span class="fl-glow" aria-hidden="true"></span><span class="fn">policy.json</span><p data-i18n="file.policy">What the agent may do.</p><span class="owner" data-i18n="file.server">The server</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3.9 Limits / FAQ -->
+  <section class="sec limits" id="limits" aria-labelledby="lim-h2">
+    <div class="wrap grid">
+      <div class="limits-head">
+        <span class="kicker" data-i18n="limits.kicker">05 · Limits</span>
+        <h2 class="h2" id="lim-h2" data-i18n="limits.h2">What LIMENIA does not do.</h2>
+      </div>
+      <ol class="limit-list">
+        <li data-i18n="limits.1">It does not hold funds. It is a checkpoint, not a vault.</li>
+        <li data-i18n="limits.2">A Pass is not an audit. Labels say exactly what was checked.</li>
+        <li data-i18n="limits.3">SIM-TESTED means tested in simulation. It is evidence, not proof.</li>
+        <li data-i18n="limits.4">The token never changes a verdict. Verdicts are the same for everyone.</li>
+        <li data-i18n="limits.5">Pre-release. Not audited. Do not protect real funds with it yet.</li>
+      </ol>
+      <div class="faq">
+        <h3 data-i18n="faq.h">Questions</h3>
+        <details><summary data-i18n="faq.q1">Does LIMENIA hold my funds?</summary><p data-i18n="faq.a1">No. It checks an intent before it is signed. The funds stay where they are.</p></details>
+        <details><summary data-i18n="faq.q2">What does Hold mean?</summary><p data-i18n="faq.a2">The intent waits on the sill until the owner approves or declines it. Nothing moves in the meantime.</p></details>
+        <details><summary data-i18n="faq.q3">Is the demo on mainnet?</summary><p data-i18n="faq.a3">No. The demo runs in your browser against seeded examples. Nothing is sent to any chain.</p></details>
+        <details><summary data-i18n="faq.q4">What is the difference between SIM-TESTED and SOLVER-PROVEN?</summary><p data-i18n="faq.a4">SIM-TESTED means a rule held in simulated runs. SOLVER-PROVEN means a solver proved it for a specific bytecode. No rule carries SOLVER-PROVEN today.</p></details>
+        <details><summary data-i18n="faq.q5">Does holding the token change a verdict?</summary><p data-i18n="faq.a5">No. Verdicts are the same for everyone, holder or not.</p></details>
+        <details><summary data-i18n="faq.q6">Which networks does it use?</summary><p data-i18n="faq.a6">Robinhood Chain mainnet (4663) by default, and testnet (46630) when you pick it. No LIMENIA contract is deployed yet.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+<!--FOOTER-->
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

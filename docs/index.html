@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LIMENIA · Docs</title>
+  <meta name="theme-color" content="#050505">
+  <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 21'%3E%3Crect width='15' height='21' fill='%23050505'/%3E%3Cg fill='%23EDEDE8'%3E%3Crect x='0.5' y='0.5' width='14' height='2.2' rx='1'/%3E%3Crect x='0.5' y='3' width='2.2' height='17' rx='1'/%3E%3Crect x='12.3' y='3' width='2.2' height='17' rx='1'/%3E%3C/g%3E%3C/svg%3E">
+</head>
+<body data-page="docs">
+<!--NAV-->
+<main id="main" class="sub">
+  <div class="wrap docs-grid">
+    <nav class="toc" aria-labelledby="toc-h">
+      <p class="micro" id="toc-h" data-i18n="docs.toc">On this page</p>
+      <ul>
+        <li><a href="#checks" data-i18n="docs.checks.h">The three checks</a></li>
+        <li><a href="#labels" data-i18n="docs.labels.h">Labels</a></li>
+        <li><a href="#log" data-i18n="docs.log.h">Gate log format</a></li>
+        <li><a href="#api" data-i18n="docs.api.h">Public API</a></li>
+        <li><a href="#python" data-i18n="docs.py.h">Python</a></li>
+        <li><a href="#networks" data-i18n="docs.net.h">Networks</a></li>
+        <li><a href="#contracts" data-i18n="docs.contracts.h">Our contracts</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <header class="page-head">
+        <h1 class="h2" data-i18n="docs.title">Docs</h1>
+        <p class="sub" data-i18n="docs.sub">How the gate decides, what each label means, and what exists today.</p>
+      </header>
+      <h2 id="checks" data-i18n="docs.checks.h">The three checks</h2>
+      <p data-i18n="docs.checks.p">Provenance asks where an address came from. Contract asks what the contract can do. Policy asks what the agent may do. The overall verdict is the worst result: Stop over Hold over Pass.</p>
+      <div class="table-wrap"><table><thead><tr><th data-i18n="col.check">Check</th><th data-i18n="col.rule">Rule</th><th data-i18n="col.verdict">Verdict</th><th data-i18n="col.label">Label</th></tr></thead><tbody data-rules-table></tbody></table></div>
+
+      <h2 id="labels" data-i18n="docs.labels.h">Labels</h2>
+      <dl class="labels">
+        <dt><span class="chip planned" data-i18n="label.solver">SOLVER-PROVEN</span></dt><dd data-i18n="label.solver.def">A solver proved this property for this bytecode. None appear yet, because no solver has run.</dd>
+        <dt><span class="chip sim" data-i18n="label.sim">SIM-TESTED</span></dt><dd data-i18n="label.sim.def">Held in simulated runs. Evidence, not proof.</dd>
+        <dt><span class="chip planned" data-i18n="label.planned">PLANNED</span></dt><dd data-i18n="label.planned.def">Not running yet. Shown greyed.</dd>
+      </dl>
+
+      <h2 id="log" data-i18n="docs.log.h">Gate log format</h2>
+      <p data-i18n="docs.log.p">Each attempt is stored as canonical JSON {i, ts, input_sha, results, prev} and hashed with SHA-256. The prev field links each entry to the one before. Verify chain recomputes every hash.</p>
+      <pre class="code mono">{ "i": 3, "ts": "2026-12-21T09:14:02.118Z",
+  "input_sha": "9f2c…", "results": [ … ],
+  "prev": "41ab…", "sha": "c07e…" }</pre>
+
+      <h2 id="api" data-i18n="docs.api.h">Public API</h2>
+      <p data-i18n="docs.api.p">Live today: /api/health, /api/config, /api/registry (seeded examples), /api/stats. Planned: the /v1 routes below.</p>
+      <div class="table-wrap"><table><tbody>
+        <tr><td class="mono">GET /api/health</td><td><span class="chip sim" data-i18n="docs.live">live</span></td></tr>
+        <tr><td class="mono">GET /api/config</td><td><span class="chip sim" data-i18n="docs.live">live</span></td></tr>
+        <tr><td class="mono">GET /api/registry</td><td><span class="chip sim" data-i18n="docs.live">live</span></td></tr>
+        <tr><td class="mono">GET /api/stats</td><td><span class="chip sim" data-i18n="docs.live">live</span></td></tr>
+        <tr><td class="mono">POST /v1/check</td><td><span class="chip planned" data-i18n="label.planned">PLANNED</span></td></tr>
+        <tr><td class="mono">GET /v1/evidence/{chain}/{address}</td><td><span class="chip planned" data-i18n="label.planned">PLANNED</span></td></tr>
+        <tr><td class="mono">POST /v1/policy</td><td><span class="chip planned" data-i18n="label.planned">PLANNED</span></td></tr>
+      </tbody></table></div>
+
+      <h2 id="python" data-i18n="docs.py.h">Python</h2>
+      <p data-i18n="docs.py.p">The package is not published. The name is reserved for the release.</p>
+      <pre class="code mono is-planned">pip install limenia   <span class="chip planned" data-i18n="label.planned">PLANNED</span></pre>
+
+      <h2 id="networks" data-i18n="docs.net.h">Networks</h2>
+      <p data-i18n="docs.net.p">Robinhood Chain mainnet is chain 4663, testnet is 46630. RPC and explorer details are added from the official network docs at launch.</p>
+
+      <h2 id="contracts" data-i18n="docs.contracts.h">Our contracts</h2>
+      <p data-i18n="docs.contracts.p">No LIMENIA contract is deployed yet. When one is, it appears here and in the slot below, from the same config as the hero and footer.</p>
+      <div class="ca-slot docs-ca" data-ca-slot></div>
+    </article>
+  </div>
+</main>
+<!--FOOTER-->
+<script type="module" src="/src/pages/docs.js"></script>
+</body>
+</html>

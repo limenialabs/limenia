@@ -1,0 +1,52 @@
+{
+  "token": {
+    "ticker": "",
+    "ca": "",
+    "chainId": 4663
+  },
+  "chains": {
+    "4663": {
+      "name": "Robinhood Chain",
+      "hex": "0x1237",
+      "rpc": "",
+      "explorer": "",
+      "currency": ""
+    },
+    "46630": {
+      "name": "Robinhood Chain Testnet",
+      "hex": "0xb626",
+      "rpc": "",
+      "explorer": "",
+      "currency": ""
+    }
+  },
+  "socials": {
+    "x": "",
+    "github": "",
+    "telegram": ""
+  },
+  "demo": {
+    "contract": "",
+    "policyDefaults": {
+      "maxPerTx": 50,
+      "dailyCap": 200,
+      "newAddressDelayMin": 60
+    }
+  },
+  "stats": {
+    "mode": "local"
+  },
+  "bounty": {
+    "funded": false,
+    "wallet": "",
+    "rulesUrl": "",
+    "multiplier": 2
+  },
+  "pypi": {
+    "published": false,
+    "package": "limenia"
+  },
+  "concierge": {
+    "enabled": true
+  }
+}

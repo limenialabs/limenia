@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LIMENIA · Evidence</title>
+  <meta name="theme-color" content="#050505">
+  <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 21'%3E%3Crect width='15' height='21' fill='%23050505'/%3E%3Cg fill='%23EDEDE8'%3E%3Crect x='0.5' y='0.5' width='14' height='2.2' rx='1'/%3E%3Crect x='0.5' y='3' width='2.2' height='17' rx='1'/%3E%3Crect x='12.3' y='3' width='2.2' height='17' rx='1'/%3E%3C/g%3E%3C/svg%3E">
+</head>
+<body data-page="evidence">
+<!--NAV-->
+<main id="main" class="sub">
+  <div class="wrap ev-grid">
+    <figure class="ev-portrait" aria-describedby="ev-cap">
+      <canvas data-portrait aria-hidden="true"></canvas>
+      <figcaption id="ev-cap" class="note" data-i18n="ev.portrait">This contract's own gate. Each part is shaded by its check result.</figcaption>
+    </figure>
+    <div class="ev-text">
+      <p class="micro" data-i18n="ev.title">Evidence</p>
+      <div data-ev><!--EVIDENCE--></div>
+      <p class="row"><button type="button" class="btn ghost" data-ev-share data-i18n="ev.share">Copy link</button></p>
+    </div>
+  </div>
+</main>
+<!--FOOTER-->
+<script type="application/json" id="ev-data">"__EVIDENCE_JSON__"</script>
+<script type="module" src="/src/pages/evidence.js"></script>
+</body>
+</html>
