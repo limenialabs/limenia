@@ -1,87 +1,102 @@
-// Concierge: grounded, short, low effort. Server-side only.
-// Keys come from the environment pool and rotate on 429 or 5xx. Nothing about the
-// upstream (endpoint, model, request id) leaves this file.
-//
-// The concierge talks to a private model pool behind an HTTP endpoint that accepts a
-// chat-style JSON body and answers with choices[0].message.content. It stays resting
-// until CONCIERGE_ENDPOINT, CONCIERGE_MODEL and CONCIERGE_POOL are all set.
+// Concierge: grounded, short, low effort. Server-side only. Studio standard upstream: a pool of
+// chat-completions-compatible endpoints, cheap model, reasoning effort low, max_tokens 480.
+// Env (first complete set wins, all optional; missing → resting, the page says so):
+//   CONCIERGE_ENDPOINT + CONCIERGE_POOL (comma keys) + CONCIERGE_MODEL (comma models)
+//   CONCIERGE_POOL entries may also carry their own base: "https://host/v1|key"
+//   ASK_BASE / ASK_KEY or ASK_KEY_FILE / ASK_MODELS (+ _2, _3)
+// Nothing about the upstream (host, model, key, request id) leaves this file.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SEEDED } from './registry.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const POOL = (process.env.CONCIERGE_POOL || '').split(',').map((s) => s.trim()).filter(Boolean);
-const ENDPOINT = (process.env.CONCIERGE_ENDPOINT || '').trim();
-const MODEL = (process.env.CONCIERGE_MODEL || '').trim();
+const env = process.env;
+const file = (p) => { try { return p ? readFileSync(p, 'utf8').trim() : ''; } catch { return ''; } };
+const cleanBase = (b) => String(b || '').trim().replace(/\/+$/, '').replace(/(\/chat\/completions)+$/, '');
+const okBase = (b) => /^https?:\/\//.test(b) || (/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/.test(b) && env.NODE_ENV !== 'production');
+
+function buildPool() {
+  const out = [];
+  const models = String(env.CONCIERGE_MODEL || env.CONCIERGE_MODELS || '').split(',').map((s) => s.trim()).filter(Boolean);
+  const ep = cleanBase(env.CONCIERGE_ENDPOINT);
+  for (const raw of String(env.CONCIERGE_POOL || '').split(',').map((s) => s.trim()).filter(Boolean)) {
+    const [a, b] = raw.includes('|') ? raw.split('|') : [ep, raw];
+    const base = cleanBase(a);
+    if (okBase(base) && b && models.length) out.push({ base, key: b.trim(), models });
+  }
+  for (const k of ['', '_2', '_3']) {
+    const base = cleanBase(env['ASK_BASE' + k]), key = file(env['ASK_KEY_FILE' + k]) || String(env['ASK_KEY' + k] || '').trim();
+    const m = String(env['ASK_MODELS' + k] || '').split(',').map((s) => s.trim()).filter(Boolean);
+    if (okBase(base) && key && m.length) out.push({ base, key, models: m });
+  }
+  return out;
+}
+const POOL = buildPool();
+const MAX_TOKENS = 480, TIMEOUT = 15000;
 let cursor = 0;
 
-export function conciergeConfigured() { return POOL.length > 0 && ENDPOINT !== '' && MODEL !== ''; }
+export function conciergeConfigured() { return POOL.length > 0; }
 
-function facts() {
+// every host, model id and key in the pool is a word that must never reach a visitor
+const squash = (s) => String(s).normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}_]+/gu, '');
+const HIDDEN = POOL.flatMap((p) => { let host = ''; try { host = new URL(p.base).hostname; } catch {} return [host, p.key, ...p.models, ...p.models.map((m) => m.split('/').pop())]; })
+  .map(squash).filter((w) => w.length >= 4);
+
+function pageFacts() {
   let en = {};
-  for (const f of ['dist/i18n/en.json', 'public/i18n/en.json']) {
-    try { en = JSON.parse(readFileSync(path.join(ROOT, f), 'utf8')); break; } catch {}
-  }
-  const pick = Object.entries(en).filter(([k]) => /^(hero|slice|s\.|v\.|q\.|r\.|a\.|wall|attack|py|f\.|limits|faq|label|tag|docs\.)/.test(k));
-  const lines = pick.map(([k, v]) => `${k}: ${v}`).join('\n');
-  const reg = SEEDED.map((r) => `${r.id} chain ${r.chain} ${r.address} rule ${r.rule} verdict ${r.verdict} label ${r.label} seeded example`).join('\n');
-  return `PAGE COPY\n${lines}\n\nREGISTRY (seeded examples for the simulation, not real contracts)\n${reg}`;
+  for (const f of ['dist/i18n/en.json', 'public/i18n/en.json']) { try { en = JSON.parse(readFileSync(path.join(ROOT, f), 'utf8')); break; } catch {} }
+  return Object.entries(en).filter(([k]) => /^(hero|slice|s\.|v\.|q\.|r\.|a\.|wall|attack|py|limits|faq|label|tag|docs\.|ct\.)/.test(k)).map(([k, v]) => `${k}: ${v}`).join('\n');
 }
-const FACTS = facts();
-
+const FACTS = pageFacts();
 const LANG = { en: 'English', 'zh-Hans': 'Simplified Chinese', ko: 'Korean' };
 
-export async function askConcierge({ q, lang, page, address, record }) {
-  const system = `You are the LIMENIA concierge on the project website. Answer only from the FACTS below.
-If the facts do not cover the question, say "I don't know that from this page." in the reply language.
-Never say LIMENIA holds, stores or protects funds. Never call anything audited, proven or guaranteed unless the facts say so. Seeded registry records are examples, say so.
+export async function askConcierge({ q, lang, page, address, record, live }) {
+  const system = `You are the LIMENIA concierge on the project website. Answer only from the FACTS and LIVE data below.
+If they do not cover the question, say "I don't know that from this page." in the reply language.
+Never say LIMENIA holds, stores or protects funds. Never call anything audited, proven or guaranteed. Never promise a bounty above the live pool balance.
 Do not name or describe the software, company, model or infrastructure behind you. You are "the concierge".
 Reply in ${LANG[lang]}. At most 120 words, plain sentences, no markdown headings.
 Return the answer, then on a final line starting with "NEXT:" one short follow-up question the visitor could ask.
 
 FACTS
-${FACTS}`;
-  const ctx = `Page: ${page || 'landing'}${address ? `\nAddress in view: ${address}${record ? ` (seeded record ${record.id}, ${record.verdict}, ${record.rule})` : ' (no record)'}` : ''}`;
-  let lastErr;
-  for (let attempt = 0; attempt < POOL.length; attempt++) {
-    const key = POOL[cursor % POOL.length];
-    try {
-      const res = await fetch(ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-        body: JSON.stringify({
-          model: MODEL,
-          max_tokens: 480,
-          messages: [
-            { role: 'system', content: system },
-            { role: 'user', content: `${ctx}\n\nQuestion: ${q}` },
-          ],
-        }),
-        signal: AbortSignal.timeout(20000),
-      });
-      if (res.status === 429 || (res.status >= 500 && res.status < 600)) { cursor++; continue; }
-      if (!res.ok) throw new Error('upstream');
-      const data = await res.json();
-      const raw = data?.choices?.[0]?.message?.content ?? data?.output_text ?? data?.answer ?? '';
-      const text = (typeof raw === 'string' ? raw : Array.isArray(raw) ? raw.map((b) => (typeof b === 'string' ? b : b?.text || '')).join('') : '').trim();
-      const [answer, followup = ''] = text.split(/\n?NEXT:\s*/);
-      return { answer: answer.trim() || "I don't know that from this page.", followup: followup.trim() };
-    } catch (e) {
-      lastErr = e;
-      const s = e?.status;
-      if (s === 429 || (s >= 500 && s < 600) || !s) { cursor++; continue; }
-      throw new Error('upstream');
+${FACTS}
+
+LIVE
+${live || 'none'}`;
+  const ctx = `Page: ${page || 'landing'}${address ? `\nAddress in view: ${address}${record ? ` (evidence ${record.id}: ${record.verdict}, ${record.rule}, block ${record.block})` : ' (no evidence record)'}` : ''}`;
+  let lastErr = new Error('upstream');
+  for (let n = 0; n < POOL.length; n++) {
+    const p = POOL[(cursor + n) % POOL.length];
+    for (const model of p.models) {
+      const ac = new AbortController(); const to = setTimeout(() => ac.abort(), TIMEOUT);
+      try {
+        const r = await fetch(`${p.base}/chat/completions`, {
+          method: 'POST', signal: ac.signal, redirect: 'error',
+          headers: { 'content-type': 'application/json', authorization: `Bearer ${p.key}` },
+          body: JSON.stringify({ model, stream: false, max_tokens: MAX_TOKENS, temperature: 0.2, reasoning_effort: 'low',
+            messages: [{ role: 'system', content: system }, { role: 'user', content: `${ctx}\n\nQuestion: ${q}` }] }),
+        });
+        if (!r.ok) { lastErr = new Error('upstream ' + r.status); console.warn('[concierge] upstream status', r.status); continue; }
+        const j = await r.json();
+        const text = String(j?.choices?.[0]?.message?.content || '').trim();
+        if (!text) { lastErr = new Error('empty'); continue; }
+        cursor = (cursor + n) % POOL.length;
+        const [answer, followup = ''] = text.split(/\n?NEXT:\s*/);
+        return { answer: answer.trim(), followup: followup.trim() };
+      } catch (e) { lastErr = e; console.warn('[concierge] upstream error', e?.name || 'error'); }
+      finally { clearTimeout(to); }
     }
   }
-  throw lastErr || new Error('upstream');
+  throw lastErr;
 }
 
-// Strip URLs, bearer tokens and key-like fragments from anything we return.
+// Strip vendor / model / infra names, pool words, URLs and key-like fragments from anything we return.
+const DENY = /\b(large language model|language model|LLM)\b/gi;
 export function sanitize(s) {
-  return String(s || '')
+  let out = String(s || '')
     .replace(/https?:\/\/\S+/g, '')
-    .replace(/\bBearer\s+\S+/gi, '')
     .replace(/\b(sk|key|req|msg)[-_][A-Za-z0-9_-]{6,}\b/g, '')
-    .slice(0, 1200);
+    .replace(DENY, 'the concierge');
+  if (HIDDEN.length) out = out.split(/(\s+)/).filter((w) => !HIDDEN.some((h) => squash(w).includes(h))).join('');
+  return out.slice(0, 1200);
 }

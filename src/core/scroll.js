@@ -27,7 +27,10 @@ function heading(el) {
 export function goTo(target, { push = true, focus = true, immediate = false, onDone } = {}) {
   const el = typeof target === 'string' ? document.getElementById(target.replace(/^#/, '')) : target;
   if (!el) return false;
-  const off = navOffset();
+  // A section's own top padding already clears the nav: land with the section at the top, where its figure has settled.
+  // The registry keeps the full offset because its tiles stand in that padding.
+  const pad = el.querySelector('.wall-stage') ? 0 : parseFloat(getComputedStyle(el).paddingTop) || 0;
+  const off = Math.max(0, navOffset() - pad);
   const done = () => {
     if (push && el.id) { try { history.pushState(null, '', '#' + el.id); } catch {} }
     if (focus) heading(el).focus({ preventScroll: true });
@@ -101,6 +104,8 @@ export function initScroll() {
     return { n: s.length, medianFps: +(1000 / med).toFixed(1), medianMs: +med.toFixed(2), p95ms: +s[Math.floor(s.length * 0.95)].toFixed(2) };
   };
   window.__limenia.goTo = goTo;
+  window.__limenia.lockScroll = lockScroll;
+  window.__limenia.scrollToY = (y) => (lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : window.scrollTo({ top: y, behavior: 'auto' }));
 
   // anchor interception: /#id and #id links on the landing page go through goTo()
   if (location.pathname === '/' || location.pathname === '/index.html') {

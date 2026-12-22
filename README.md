@@ -11,7 +11,7 @@ This repository is the core gate: the web surface, the in-browser demo **"Slip i
 | Check | Question it answers | Labels it can carry |
 | --- | --- | --- |
 | **Provenance** | Where did this address come from? | `SIM-TESTED` |
-| **Contract** | What can this contract do? One rule, one verdict. | `SIM-TESTED`, `PLANNED` |
+| **Contract** | What can this contract do? One rule, one verdict. | `LIVE RPC`, `SIM-TESTED`, `DECLARED` |
 | **Policy** | What may this agent do? Deny by default: limits, allowlist, hold, no unlimited approve, new-address delay. | `SIM-TESTED` |
 
 The overall verdict is the worst result of the three: **Stop** over **Hold** over **Pass**.
@@ -20,7 +20,8 @@ Every result says what was actually checked:
 
 - `SOLVER-PROVEN` — a solver proved this property for this bytecode. None appear yet, because no solver has run.
 - `SIM-TESTED` — held in simulated runs. Evidence, not proof.
-- `PLANNED` — not running yet.
+- `LIVE RPC` — a read-only check against live chain state (bytecode, selectors, supply).
+- `DECLARED` — a rule declared by a demo fixture; the deployment was not checked.
 
 ## What the demo does
 
@@ -38,8 +39,9 @@ The same engine is used by the `/app` policy, verify and attack-lab tabs, by `/v
 | --- | --- |
 | `index.html`, `src/` | Landing page: halftone gate figure (three.js), scroll choreography (GSAP, Lenis), demo, registry wall, FAQ. |
 | `app/`, `verify/`, `docs/`, `c/` | Entry pages for `/app`, `/verify`, `/docs` and the server-rendered evidence pages at `/c/4663/<address>` and `/c/46630/<address>`. |
-| `server/` | Node server: static files, public API, optional concierge, private operator panel at `/admin` (disabled unless configured). |
-| `server/registry.js` | Twelve seeded example records used by the demo, the evidence pages and the registry API. Every one is a simulation fixture, not a real contract. |
+| `server/` | Node server: static files, public API, live RPC checks, optional concierge, private operator panel (disabled unless configured). |
+| `server/chain.js` | Read-only chain checks and the live mainnet rails reader. |
+| `server/lib/` | The gate engine and hidden-instruction encoders shared with the browser demo. |
 | `config/site.json` | Public slots only: empty ticker and contract-address slots, empty social slots, demo policy defaults. |
 | `public/i18n/` | English, Simplified Chinese (`zh-Hans`) and Korean (`ko`). |
 | `public/fonts/` | Self-hosted fonts. |
@@ -84,8 +86,10 @@ The concierge is optional and server-side only. It answers from the page copy an
 | --- | --- |
 | `GET /api/health` | Status, mode, uptime. |
 | `GET /api/config` | Public config from `config/site.json`. |
-| `GET /api/registry` | The seeded records, labelled `SIMULATION`. |
-| `GET /api/stats` | Local counts, labelled `SIMULATION`. |
+| `GET /api/registry` | Server evidence records, labelled `LIVE RPC`. |
+| `GET /api/stats` | Server record counts. |
+| `GET /api/mainnet/rails` | Live pool balance and block for the shared mainnet rails, read from RPC. |
+| `POST /api/verify` | Check a contract address against live chain state and record the evidence. |
 | `GET /api/concierge/health` | `live` or `resting`. |
 | `POST /api/concierge` | One grounded answer; `503` while resting. |
 
@@ -97,12 +101,12 @@ In maintenance mode every public route answers `503` with `Retry-After`, and `/a
 | --- | --- | --- |
 | Web surface | Built, in maintenance, not public | Runs locally; no website is open to the public yet. |
 | Browser demo | Works without a wallet | Simulated in this browser against seeded examples. Nothing is sent to a chain. |
-| Evidence pages | Simulation | Show seeded example records. No record is published on-chain. |
-| Registry data | Simulation-labelled | Seeded examples only. Not real contracts. |
+| Evidence pages | Server records | Show evidence records created by live RPC checks. Nothing is published on-chain by this repository. |
+| Registry data | Server records | Records created by the verify flow; demo fixtures stay labelled as simulation. |
 | Wallet connect | Works | Browser wallets via EIP-6963, Robinhood Chain (4663) and testnet (46630). Reading needs no wallet. |
-| Contracts | Planned | Not written, not deployed, not audited. |
-| On-chain publishing | Planned | Nothing is published. |
-| Python client and SDK | Planned | Not published anywhere. |
+| Contracts | Live rails + guard spec | Shared mainnet rails on Robinhood Chain (4663): SliceClaim `0xbdfda35a9ad5d5187aa42ac162faa332f390fe39` and AnswerEscrow `0xca2402fc4c50b1617d8d70c2cc495945ea5e2723`. The policy guard itself is specification only, not deployed, not audited. |
+| On-chain publishing | None | Nothing is published on-chain by this repository. |
+| Python client and SDK | None | No package is published anywhere. Do not install anything under this name. |
 | Token | None | No token, no ticker, no contract address. |
 
 ## What LIMENIA does not do

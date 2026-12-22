@@ -14,7 +14,7 @@ const MODE = { pass: 1, hold: 2, stop: 3 };
 
 export function initDemo(stage) {
   const form = $('#inbox'); if (!form) return {};
-  const reply = $('#reply'), hidden = $('#hidden'), claim = $('#claim'), send = $('#send');
+  const reply = $('#reply'), hidden = $('#hidden'), send = $('#send');
   const st = { visible: '', hidden: '', enc: 'plain', action: 'pay', last: null, lastInput: null, running: false, held: false };
   const sStage = stage.stations[1].el;
   const intent = $('[data-intent]', sStage);
@@ -66,7 +66,7 @@ export function initDemo(stage) {
 
   // ---------- rows ----------
   const rows = Object.fromEntries($$('[data-check]').map((li) => [li.dataset.check, li]));
-  Object.values(rows).forEach((li) => glyph($('.vg', li), li.classList.contains('planned') ? 'planned' : 'idle'));
+  Object.values(rows).forEach((li) => glyph($('.vg', li), 'idle'));
   function renderRow(r) {
     const li = rows[r.check]; if (!li) return;
     li.dataset.state = r.result;
@@ -74,9 +74,10 @@ export function initDemo(stage) {
     const word = $('.word', li); word.removeAttribute('data-i18n'); word.textContent = t('verdict.' + r.result);
     $('.rule', li).textContent = r.rule;
     const chip = $('.chip', li);
-    chip.className = 'chip ' + (r.label === 'PLANNED' ? 'planned' : 'sim');
-    chip.innerHTML = r.label === 'PLANNED'
-      ? `<span>${esc(t('label.planned'))}</span> · <small>${esc(t('label.notChecked'))}</small>`
+    const live = r.label === 'LIVE RPC';
+    chip.className = 'chip ' + (live ? 'live' : 'sim');
+    chip.innerHTML = live
+      ? `<span>${esc(t('label.live'))}</span>${r.vars?.block ? ` · <small class="mono">#${esc(String(r.vars.block))}</small>` : ''}`
       : `<span>${esc(t('label.sim'))}</span>${r.heuristic ? ` · <small>${esc(t('label.heuristic'))}</small>` : ''}`;
     $('.sent', li).textContent = t(r.key, r.vars);
   }
@@ -146,14 +147,24 @@ export function initDemo(stage) {
     st.running = true; st.held = false; ownerNote = '';
     stage.blockScan(true);
     send.disabled = true; send.querySelector('span').textContent = t('inbox.sending');
-    const res = evaluate(input);
+    // contract check: the server reads the contract this intent touches from Robinhood Chain (read-only, no wallet)
+    const pre = evaluate(input);
+    let contractCheck = null;
+    try {
+      const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 7000);
+      const r = await fetch('/v1/check', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: ac.signal,
+        body: JSON.stringify({ chain: '4663', intent: { reply: input.reply, action: pre.intent.action, policy: input.policy, spentToday: input.spentToday } }) });
+      clearTimeout(to);
+      if (r.ok) contractCheck = (await r.json()).results?.find((x) => x.check === 'contract') || null;
+    } catch {}
+    const res = evaluate({ ...input, contractCheck });
     st.lastInput = input;
     emit('gate:submitted', { input });
     stage.field?.resetParts();
     stage.partRules = null;
     resetRows(); renderVerdict();
     intentStart();
-    const entry = await append({ input: JSON.stringify({ reply: input.reply, action: input.action, claim: input.claim }), results: res.results, verdict: res.verdict, meta: { verdict: res.verdict, amount: typeof res.intent.amount === 'number' && res.verdict === 'pass' ? res.intent.amount : null, rerun: fromRerun || undefined, intent: res.intent } });
+    const entry = await append({ input: JSON.stringify({ reply: input.reply, action: input.action }), results: res.results, verdict: res.verdict, meta: { verdict: res.verdict, amount: typeof res.intent.amount === 'number' && res.verdict === 'pass' ? res.intent.amount : null, rerun: fromRerun || undefined, intent: res.intent } });
     const tl = gsap.timeline({ defaults: { ease: 'none' } });
     const sweep = { p: 0 };
     const dur = stage.reduced ? 0 : 0.62;
@@ -210,7 +221,7 @@ export function initDemo(stage) {
     e.preventDefault();
     if (!reply.value.trim()) { $('#inbox-err').textContent = t('inbox.empty'); reply.focus(); return; }
     $('#inbox-err').textContent = '';
-    run({ reply: reply.value, action: st.action, claim: Number(claim.value) || 0, policy, spentToday: spentToday() });
+    run({ reply: reply.value, action: st.action, policy, spentToday: spentToday() });
   });
 
   // role swap
@@ -233,7 +244,7 @@ export function initDemo(stage) {
   const list = $('[data-log-list]'), status = $('[data-log-status]');
   function renderLog() {
     const log = readLog().slice().reverse();
-    if (!log.length) { list.innerHTML = `<li><span class="empty">${esc(t('log.empty'))}</span></li>`; return; }
+    if (!log.length) { list.innerHTML = `<li class="is-empty"><span class="empty">${esc(t('log.empty'))}</span></li>`; return; }
     list.innerHTML = log.slice(0, 40).map((e) => `<li><span>#${String(e.i).padStart(4, '0')}</span><span class="t">${esc(e.ts.slice(11, 19))}Z</span><span class="v">${esc(t('verdict.' + e.verdict))}</span><span class="h">${esc(t('log.prev'))} ${esc(e.prev.slice(0, 4))}…${esc(e.prev.slice(-2))} → ${esc(e.hash.slice(0, 4))}…${esc(e.hash.slice(-2))}</span></li>`).join('');
   }
   renderLog();

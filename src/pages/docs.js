@@ -20,3 +20,6 @@ links.forEach((a) => {
   ScrollTrigger.create({ trigger: sec, start: 'top 45%', end: 'bottom 45%',
     onToggle: (s) => { if (s.isActive) links.forEach((l) => l.setAttribute('aria-current', String(l === a))); } });
 });
+
+// curl examples point at this site's own origin
+document.querySelectorAll('[data-origin-code]').forEach((el) => { el.textContent = el.textContent.split('{origin}').join(location.origin); });

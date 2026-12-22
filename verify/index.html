@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LIMENIA · Verify</title>
   <meta name="theme-color" content="#050505">
-  <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 21'%3E%3Crect width='15' height='21' fill='%23050505'/%3E%3Cg fill='%23EDEDE8'%3E%3Crect x='0.5' y='0.5' width='14' height='2.2' rx='1'/%3E%3Crect x='0.5' y='3' width='2.2' height='17' rx='1'/%3E%3Crect x='12.3' y='3' width='2.2' height='17' rx='1'/%3E%3C/g%3E%3C/svg%3E">
 </head>
 <body data-page="verify">
@@ -14,29 +14,22 @@
   <div class="wrap">
     <header class="page-head">
       <h1 class="h2" data-i18n="verify.title">Verify</h1>
-      <p class="sub" data-i18n="verify.sub">Submit a contract. It goes through three steps: Contract, Rules, Publish.</p>
+      <p class="sub" data-i18n="verify.sub">Paste a contract. The server reads it from the chain, runs the bytecode checks and stores a hash-chained record. No wallet, no gas.</p>
     </header>
     <ol class="steps" aria-label="Steps">
-      <li aria-current="step" data-step="1"><span class="n">1</span><span data-i18n="verify.step1">Contract</span></li>
-      <li data-step="2"><span class="n">2</span><span data-i18n="verify.step2">Rules</span></li>
-      <li data-step="3"><span class="n">3</span><span data-i18n="verify.step3">Publish</span></li>
+      <li aria-current="step" data-step="1"><span class="n">1</span><span data-i18n="verify.step1">Address</span></li>
+      <li data-step="2"><span class="n">2</span><span data-i18n="verify.step2">Read</span></li>
+      <li data-step="3"><span class="n">3</span><span data-i18n="verify.step3">Record</span></li>
     </ol>
     <form class="card verify-form" data-verify novalidate>
       <label class="full"><span data-i18n="verify.addr">Contract address</span><input type="text" id="v-addr" class="mono" autocomplete="off" spellcheck="false" placeholder="0x…" aria-describedby="v-msg"></label>
       <label><span data-i18n="verify.chain">Network</span><select id="v-chain"><option value="4663">Robinhood Chain · 4663</option><option value="46630">Robinhood Chain Testnet · 46630</option></select></label>
-      <div class="row"><button type="submit" class="btn" data-i18n="verify.check">Look up</button></div>
+      <div class="row"><button type="submit" class="btn" data-i18n="verify.check">Check and record</button></div>
       <p class="msg full" id="v-msg" role="status" aria-live="polite"></p>
     </form>
     <section class="verify-rules" aria-labelledby="v-rules-h">
-      <h2 class="h3" id="v-rules-h" data-i18n="verify.rules">Rules that will be checked</h2>
+      <h2 class="h3" id="v-rules-h" data-i18n="verify.rules">What gets checked</h2>
       <ul class="lab-list" data-rules></ul>
-    </section>
-    <section class="verify-publish">
-      <div class="row">
-        <button type="button" class="btn" aria-disabled="true" aria-describedby="v-plan" data-i18n="verify.publish">Submit for verification</button>
-        <span class="chip planned" data-i18n="label.planned">PLANNED</span>
-      </div>
-      <p class="note" id="v-plan" data-i18n="verify.planned">Verification is planned. Nothing is submitted from this page yet.</p>
     </section>
   </div>
 </main>

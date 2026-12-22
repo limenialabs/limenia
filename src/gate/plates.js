@@ -1,4 +1,4 @@
-// Plates are luminance data in figure space u∈[-1,1], v∈[0,1.6]. Dots read them, so a figure
+// Plates are luminance data in figure space u∈[-1,1], v∈[0,1.6] (KONSEP §1.1). Dots read them, so a figure
 // change never rebuilds geometry. RGBA8: R = luminance, G = part id × 50 (0 void, 1 left post, 2 beam,
 // 3 right post, 4 sill), B = solid mask. Row 0 is v = 0 (the floor line).
 export const PART = { VOID: 0, LEFT: 1, BEAM: 2, RIGHT: 3, SILL: 4 };
@@ -65,49 +65,6 @@ export function gatePlate(W, H, { seed = 0, shade = [1, 1, 1, 1], grain = 0.05 }
       if (inOpen && L < 0.05) L = 0.015 + 0.05 * sstep(0, 1.28, v);
       if (Math.abs(v - 0.016) < 0.014 && Math.abs(u) < 0.29) { L = 0.96 * shade[3]; part = 4; }
       put(p, j * W + i, L, part, part > 0 && L > 0.08);
-    }
-  }
-  return p;
-}
-
-// The wall: one tile per record. Pass = dense rounded square, Hold = checker, Stop = rubble at the base.
-export function wallPlate(W, H, verdicts, { seed = 7 } = {}) {
-  const p = alloc(W, H);
-  const { vnoise } = mkNoise(seed);
-  const C = 12, cell = 2 / C, pad = cell * (1 / 12), tile = cell - 2 * pad;
-  const rows = Math.max(1, Math.ceil(verdicts.length / C));
-  for (let j = 0; j < H; j++) {
-    const v = ((j + 0.5) / H) * 1.6;
-    for (let i = 0; i < W; i++) {
-      const u = ((i + 0.5) / W) * 2 - 1;
-      const cx = Math.floor((u + 1) / cell), ry = Math.floor((1.6 - v) / cell);
-      let L = 0.02;
-      const idx = ry * C + cx;
-      if (ry < rows + 1 && cx >= 0 && cx < C && idx < verdicts.length) {
-        const lu = (u + 1 - cx * cell - pad) / tile, lv = (1.6 - v - ry * cell - pad) / tile; // 0..1, lv down
-        if (lu >= 0 && lu <= 1 && lv >= 0 && lv <= 1) {
-          const vd = verdicts[idx];
-          const r = sdBox(lu, lv, 0.5, 0.5, 0.38, 0.38) - 0.1;
-          if (vd === 'pass') L = r < 0 ? 0.82 : 0.02;
-          else if (vd === 'hold') L = r < 0 && ((Math.floor(lu * 4) + Math.floor(lv * 4)) % 2 === 0) ? 0.78 : 0.02;
-          else L = lv > 0.62 && vnoise(lu * 9 + idx, lv * 9) > 0.35 ? 0.66 : 0.02;
-        }
-      }
-      put(p, j * W + i, L, 0, L > 0.1);
-    }
-  }
-  return p;
-}
-
-// Footer: everything collapses into one line of dots across the full width.
-export function linePlate(W, H) {
-  const p = alloc(W, H);
-  for (let j = 0; j < H; j++) {
-    const v = ((j + 0.5) / H) * 1.6;
-    for (let i = 0; i < W; i++) {
-      const u = ((i + 0.5) / W) * 2 - 1;
-      const L = Math.abs(v - 0.8) < 0.012 ? 0.96 * (1 - sstep(0.9, 1, Math.abs(u))) : 0.0;
-      put(p, j * W + i, L, Math.abs(u) < 0.29 && L > 0 ? 4 : 0, L > 0);
     }
   }
   return p;

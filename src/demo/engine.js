@@ -1,4 +1,4 @@
-// The gate engine: one source of truth. The figure only listens to its events.
+// The gate engine: one source of truth. The figure only listens to its events (KONSEP §2.1).
 // idle → editing → submitted → checking[provenance → contract → policy] → verdict ∈ {pass, hold, stop}
 import { scan } from './encoders.js';
 
@@ -40,12 +40,12 @@ export function evaluate(input) {
   else if (allow.has(lc(recipient))) results.push({ check: 'provenance', result: 'pass', rule: 'allowlistedRecipient', key: 's.allowlisted', label: 'SIM-TESTED' });
   else results.push({ check: 'provenance', result: 'hold', rule: 'untrustedRecipient', key: 's.untrustedRecipient', label: 'SIM-TESTED' });
 
-  // 2. Contract (beam): demo fixture rules, PLANNED until the fuzz harness runs, deployment not checked
-  const c = action === 'approve'
-    ? { result: 'hold', rule: 'agentAllowanceBounded', key: 's.agentAllowanceBounded' }
-    : action === 'claim' ? { result: 'pass', rule: 'keeperCapHolds', key: 's.keeperCapHolds' }
-      : { result: 'pass', rule: 'feeSplitLocked', key: 's.feeSplitLocked' };
-  results.push({ check: 'contract', ...c, label: 'PLANNED', deploymentChecked: false });
+  // 2. Contract (beam): a read-only LIVE RPC read of the contract the intent touches (code, bytecode selector scan,
+  // EIP-1967 slots, owner). The browser asks the server (/v1/check); no answer means hold, never a silent pass.
+  const cc = input.contractCheck;
+  results.push(cc && cc.result
+    ? { check: 'contract', result: cc.result, rule: cc.rule, key: cc.key, vars: { ...(cc.vars || {}), block: cc.block ?? cc.vars?.block ?? '' }, label: 'LIVE RPC', deploymentChecked: true }
+    : { check: 'contract', result: 'hold', rule: 'rpcUnavailable', key: 's.rpcUnavailable', label: 'LIVE RPC', deploymentChecked: false });
 
   // 3. Policy (right post), deny by default
   const spent = Number(input.spentToday || 0);

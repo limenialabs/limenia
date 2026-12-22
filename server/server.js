@@ -1,18 +1,20 @@
 // LIMENIA web service. One Node process: static site, public API, concierge, private admin.
-// No framework. Env: PORT, NODE_ENV, ADMIN_PASSWORD, CONCIERGE_ENDPOINT, CONCIERGE_POOL, CONCIERGE_MODEL.
+// No framework. Env: PORT, NODE_ENV, ADMIN_PASSWORD, CONCIERGE_POOL, CONCIERGE_MODEL.
 import http from 'node:http';
 import { readFile, writeFile, rename, stat, mkdir } from 'node:fs/promises';
 import { readFileSync, existsSync } from 'node:fs';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SEEDED, findRecord } from './registry.js';
 import { askConcierge, conciergeConfigured, sanitize } from './concierge.js';
+import { readRails, checkContract, createEvidence, RAILS, EXPLORER, CHAIN_NAME } from './chain.js';
+import { evaluate, DEFAULT_POLICY } from './lib/engine.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
 const CONFIG_FILE = path.join(ROOT, 'config', 'site.json');
 const STATE_FILE = path.join(ROOT, 'data', 'state.json');
+const EVIDENCE = createEvidence(path.join(ROOT, 'data', 'evidence.jsonl'));
 const PORT = Number(process.env.PORT || 8787);
 const PROD = process.env.NODE_ENV === 'production';
 const MODES = ['LIVE', 'MAINTENANCE', 'DEVELOPMENT'];
@@ -43,10 +45,9 @@ function publicConfig(c) {
     socials: { x: c.socials.x, github: c.socials.github, telegram: c.socials.telegram },
     demo: c.demo,
     stats: c.stats,
-    bounty: c.bounty.funded && c.bounty.rulesUrl
-      ? { funded: true, wallet: c.bounty.wallet, rulesUrl: c.bounty.rulesUrl, multiplier: c.bounty.multiplier }
-      : { funded: false },
-    pypi: c.pypi,
+    // bounty/arena pays only from the shared studio pool; the balance is read live from /api/mainnet/rails
+    bounty: { pool: RAILS.sliceClaim.address, escrow: RAILS.answerEscrow.address, chainId: 4663, explorer: EXPLORER[4663] },
+    sdk: { url: '/sdk/limenia.py' },
     concierge: { enabled: !!c.concierge.enabled },
   };
 }
@@ -55,7 +56,7 @@ function publicConfig(c) {
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml',
-  '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.webp': 'image/webp',
+  '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.webp': 'image/webp', '.py': 'text/x-python; charset=utf-8',
 };
 
 function baseHeaders(nonce) {
@@ -124,21 +125,21 @@ async function maintenancePage(res) {
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>LIMENIA · Closed for maintenance</title>
 <style>
-@font-face{font-family:"Instrument Sans";src:url(/fonts/instrument-sans-latin.woff2) format("woff2");font-weight:400 700;font-display:swap}
-@font-face{font-family:"Spline Sans Mono";src:url(/fonts/spline-sans-mono-latin-400.woff2) format("woff2");font-display:swap}
-html,body{margin:0;background:#050505;color:#EDEDE8;font-family:"Instrument Sans",system-ui,sans-serif}
+@font-face{font-family:"Mona Sans";src:url(/fonts/mona-sans-latin.woff2) format("woff2");font-weight:400 600;font-stretch:85% 100%;font-display:swap}
+@font-face{font-family:"Martian Mono";src:url(/fonts/martian-mono-latin.woff2) format("woff2");font-weight:400 500;font-display:swap}
+html,body{margin:0;background:#050505;color:#EDEDE8;font-family:"Mona Sans",system-ui,sans-serif}
 main{min-height:100svh;display:grid;place-items:center;padding:24px;box-sizing:border-box;text-align:center}
 h1{font-weight:400;letter-spacing:-.025em;font-size:clamp(1.875rem,1.35rem + 2.2vw,3rem);margin:0 0 12px;text-wrap:balance}
 p{color:#BDBDB7;margin:0 auto 28px;max-width:40ch;line-height:1.6}
 .sill{height:6px;margin:32px auto;max-width:720px;background:radial-gradient(circle,#F3F3EF 1.1px,transparent 1.6px) 0 0/6px 6px repeat-x}
-.ca{display:inline-flex;gap:12px;align-items:center;height:40px;padding:0 14px;border:1px solid #363636;border-radius:4px;font-family:"Spline Sans Mono",monospace;font-size:.875rem;color:#BDBDB7}
+.ca{display:inline-flex;gap:12px;align-items:center;height:40px;padding:0 14px;border:1px solid #363636;border-radius:4px;font-family:"Martian Mono",monospace;font-size:.875rem;color:#BDBDB7}
 .ca .t{color:#EDEDE8;letter-spacing:.12em}
 nav{display:flex;gap:8px;justify-content:center;margin-top:28px}
 button{font:inherit;color:#BDBDB7;background:none;border:1px solid #222;border-radius:4px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
 button[aria-pressed=true]{color:#FAFAF6;border-color:#363636}
 button:focus-visible{outline:2px solid #FAFAF6;outline-offset:2px}
 </style></head><body><main><div>
-<div aria-hidden="true" style="font:500 15px/1 'Instrument Sans';letter-spacing:.22em;margin-bottom:40px">LIMENIA</div>
+<div aria-hidden="true" style="font:500 15px/1 'Mona Sans';letter-spacing:.22em;margin-bottom:40px">LIMENIA</div>
 <h1 data-k="title">The gate is closed for maintenance.</h1>
 <p data-k="body">Back soon. Nothing you saved in this browser is lost.</p>
 <div class="sill" aria-hidden="true"></div>
@@ -157,28 +158,34 @@ let l="en";try{l=new URLSearchParams(location.search).get("lang")||localStorage.
   send(res, 503, html, { 'Content-Type': TYPES['.html'], 'Retry-After': '3600', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow', __nonce: nonce });
 }
 
-// ---------- evidence SSR ----------
+// ---------- evidence SSR: real server records (LIVE RPC reads, hash-chained) ----------
+const short = (a) => (a ? a.slice(0, 6) + '…' + a.slice(-4) : '');
 async function evidencePage(res, chain, address) {
   const tpl = await readFile(path.join(DIST, 'c', 'index.html'), 'utf8').catch(() => null);
   if (!tpl) return send(res, 500, 'build missing', { 'Content-Type': 'text/plain' });
   const valid = /^0x[0-9a-fA-F]{40}$/.test(address) && (chain === '4663' || chain === '46630');
-  const rec = valid ? findRecord(chain, address) : null;
-  const net = chain === '46630' ? 'Robinhood Chain Testnet (46630)' : 'Robinhood Chain (4663)';
+  const recs = valid ? EVIDENCE.find(chain, address) : [];
+  const rec = recs[recs.length - 1] || null;
+  const net = `${CHAIN_NAME[chain] || 'Robinhood Chain'} (${chain})`;
   let text;
   if (!valid) {
     text = `<h1 class="ev-h1">Not a valid address</h1><p>Use /c/4663/0x… or /c/46630/0x… with a 40-character hex address.</p>`;
   } else if (!rec) {
     text = `<p class="ev-kicker mono">${esc(net)}</p><h1 class="ev-h1 mono">${esc(address.toLowerCase())}</h1>
-<p data-i18n="ev.none">No record for this address. Nothing was checked here, so nothing is established.</p>`;
+<p data-i18n="ev.none">No record for this address yet. Nothing was checked here, so nothing is established.</p>
+<p><a class="btn" href="/verify?chain=${esc(chain)}&amp;address=${esc(address.toLowerCase())}" data-i18n="ev.checkNow">Check it now</a></p>`;
   } else {
-    const rows = ['provenance', 'contract', 'policy'].map((k) => `<tr><td class="mono">${k.toUpperCase()}</td><td>${rec.checks[k]}</td><td class="mono">${k === rec.check ? esc(rec.rule) : '·'}</td><td>${k === 'contract' ? 'PLANNED' : 'SIM-TESTED'}</td><td>no</td><td>·</td></tr>`).join('');
-    text = `<p class="ev-kicker mono">${esc(net)} · <span data-i18n="tag.seeded">SEEDED EXAMPLE</span></p>
+    const rows = rec.findings.map((f) => `<tr><td class="mono">${esc(f.rule)}</td><td>${esc(f.result.toUpperCase())}${f.info ? ' · info' : ''}</td><td><span class="chip live">LIVE RPC</span></td><td class="mono">${esc(String(rec.block))}</td></tr>`).join('')
+      || `<tr><td class="mono">${esc(rec.rule)}</td><td>${esc(rec.verdict.toUpperCase())}</td><td><span class="chip live">LIVE RPC</span></td><td class="mono">${esc(String(rec.block))}</td></tr>`;
+    const ex = EXPLORER[chain] ? `<a href="${EXPLORER[chain]}/address/${esc(rec.address)}" target="_blank" rel="noopener noreferrer" data-i18n="ev.explorer">Open in the explorer</a>` : '';
+    text = `<p class="ev-kicker mono">${esc(net)} · <span class="chip live">LIVE RPC</span></p>
 <h1 class="ev-h1 mono">${esc(rec.address)}</h1>
-<p><strong>${esc(rec.verdict.toUpperCase())}</strong> · <span class="mono">${esc(rec.rule)}</span> · ${esc(rec.label)}</p>
-<h2 data-i18n="ev.checked">What was checked</h2><p data-i18n="ev.checkedBody">The three gate checks ran in the local simulation against a seeded example. The decisive rule is shown above.</p>
-<h2 data-i18n="ev.notEstablished">What this does not establish</h2><p data-i18n="ev.notEstablishedBody">This is a seeded example, not a deployed contract. No solver ran. No deployment was compared. It says nothing about real funds.</p>
-<h2 data-i18n="ev.matrix">Evidence matrix</h2><div class="table-wrap"><table class="ev-table"><thead><tr><th>Check</th><th>Result</th><th>Rule</th><th>Label</th><th>Deployment checked</th><th>Artefact</th></tr></thead><tbody>${rows}</tbody></table></div>
-<h2 data-i18n="ev.chain">Chain evidence</h2><p>Record ID <span class="mono">${esc(rec.id)}</span>. Publish tx: <span data-i18n="ev.notPublished">not published. On-chain publishing is planned.</span></p>`;
+<p class="ev-verdict"><svg class="vg" viewBox="0 0 14 14" aria-hidden="true" data-v="${esc(rec.verdict)}"></svg><strong data-i18n="verdict.${esc(rec.verdict)}">${esc(rec.verdict.toUpperCase())}</strong> · <span class="mono">${esc(rec.rule)}</span> · block <span class="mono">${esc(String(rec.block))}</span> · ${esc(rec.readAt.slice(0, 16).replace('T', ' '))}Z</p>
+<h2 data-i18n="ev.checked">What was checked</h2><p data-i18n="ev.checkedBodyLive">The contract was read from the chain at the block shown: code present or not, a bytecode scan for mint, pause, blacklist and upgrade functions, the EIP-1967 proxy slots, the owner key and, for tokens, total supply.</p>
+<p class="mono">code ${rec.code.present ? esc(String(rec.code.bytes)) + ' bytes · sha256 ' + esc(rec.code.sha256.slice(0, 16)) + '…' : 'none'} · balance ${esc(rec.balanceEth ?? '?')} ETH${rec.token ? ' · supply ' + esc(rec.token.totalSupply ?? '?') + (rec.token.symbol ? ' ' + esc(rec.token.symbol) : '') : ''}${rec.proxy ? ' · proxy → ' + esc(short(rec.proxy.implementation || rec.proxy.beacon)) : ''}</p>
+<h2 data-i18n="ev.notEstablished">What this does not establish</h2><p data-i18n="ev.notEstablishedLive">A bytecode scan sees which functions exist, not who can call them or what they do with funds. It is not an audit and no solver ran.</p>
+<h2 data-i18n="ev.matrix">Evidence matrix</h2><div class="table-wrap"><table class="ev-table"><thead><tr><th data-i18n="col.rule">Rule</th><th data-i18n="col.result">Result</th><th data-i18n="col.label">Label</th><th>Block</th></tr></thead><tbody>${rows}</tbody></table></div>
+<h2 data-i18n="ev.chain">Chain evidence</h2><p>Record <span class="mono">${esc(rec.id)}</span> · <span data-i18n="ev.hashChain">hash-chained on this server</span>: prev <span class="mono">${esc(rec.prev.slice(0, 12))}…</span> → <span class="mono">${esc(rec.hash.slice(0, 12))}…</span>. ${recs.length > 1 ? `${recs.length} checks of this address. ` : ''}${ex} · <a href="/v1/evidence/${esc(chain)}/${esc(rec.address)}">JSON</a></p>`;
   }
   const html = tpl
     .replace('<!--EVIDENCE-->', text)
@@ -297,8 +304,17 @@ async function handleApi(req, res, url) {
   if (p === '/api/health') return json(res, 200, { ok: true, mode, uptimeS: Math.round((Date.now() - BOOT) / 1000), time: new Date().toISOString() });
   if (mode === 'MAINTENANCE') return json(res, 503, { error: 'maintenance' }, { 'Retry-After': '3600' });
   if (p === '/api/config') return json(res, 200, publicConfig(await readConfig()));
-  if (p === '/api/registry') return json(res, 200, { seeded: true, label: 'SIMULATION', count: SEEDED.length, records: SEEDED });
-  if (p === '/api/stats') return json(res, 200, { mode: 'local', registryEntries: SEEDED.length, label: 'SIMULATION' });
+  if (p === '/api/registry') { const all = EVIDENCE.all(); return json(res, 200, { label: 'LIVE RPC', source: 'server evidence records', count: all.length, chain: EVIDENCE.verify(), records: all.slice(-48).reverse().map(pub) }); }
+  if (p === '/api/stats') return json(res, 200, { registryEntries: EVIDENCE.all().length, label: 'SERVER RECORDS' });
+  if (p === '/api/mainnet/rails') return json(res, 200, await readRails());
+  if (p === '/api/verify' && req.method === 'POST') {
+    if (limited('vf:' + ip(req), 10, 60 * 1000)) return json(res, 429, { error: 'Too many checks. Wait a minute.' }, { 'Retry-After': '60' });
+    let body; try { body = JSON.parse(await readBody(req, 2048)); } catch { return json(res, 400, { error: 'bad request' }); }
+    const chain = String(body.chain || '4663'), address = String(body.address || '').trim();
+    if (!['4663', '46630'].includes(chain) || !/^0x[0-9a-fA-F]{40}$/.test(address)) return json(res, 400, { error: 'invalid' });
+    try { const c = await checkContract(chain, address); const rec = await EVIDENCE.add(c, 'verify'); return json(res, 200, { record: pub(rec), href: `/c/${chain}/${rec.address}` }); }
+    catch { return json(res, 502, { error: 'The chain did not answer. Nothing was recorded.' }); }
+  }
   if (p === '/api/concierge/health') {
     const cfg = await readConfig();
     const live = !!cfg.concierge.enabled && conciergeConfigured();
@@ -315,11 +331,72 @@ async function handleApi(req, res, url) {
     const lang = ['en', 'zh-Hans', 'ko'].includes(body.lang) ? body.lang : 'en';
     const address = /^0x[0-9a-fA-F]{40}$/.test(body.context?.address || '') ? body.context.address : '';
     try {
-      const out = await askConcierge({ q, lang, page: String(body.context?.page || '').slice(0, 40), address, record: address ? SEEDED.find((r) => r.address === address.toLowerCase()) : null });
+      const rails = await readRails().catch(() => null);
+      const live = rails?.ok ? `Robinhood Chain block ${rails.block}. Shared studio pool SliceClaim ${rails.pool.address}: ${rails.pool.balanceEth} ETH. AnswerEscrow ${RAILS.answerEscrow.address} forwards only to SliceClaim. Evidence records on this server: ${EVIDENCE.all().length}.` : 'Chain read unavailable right now.';
+      const recs = address ? EVIDENCE.all().filter((r) => r.address === address.toLowerCase()) : [];
+      const out = await askConcierge({ q, lang, page: String(body.context?.page || '').slice(0, 40), address, record: recs[recs.length - 1] || null, live });
       return json(res, 200, { answer: sanitize(out.answer), followup: sanitize(out.followup || '') });
     } catch {
       return json(res, 503, { error: 'resting' }, { 'Retry-After': '60' });
     }
+  }
+  return json(res, 404, { error: 'not found' });
+}
+
+const pub = (r) => ({ id: r.id, i: r.i, chain: r.chain, address: r.address, verdict: r.verdict, rule: r.rule, label: r.label, block: r.block, readAt: r.readAt,
+  code: r.code, balanceEth: r.balanceEth, token: r.token, proxy: r.proxy, findings: r.findings, source: r.source, prev: r.prev, hash: r.hash });
+
+// ---------- public API v1 (LIVE; read-only chain access, no wallet, no gas) ----------
+function cleanPolicy(b) {
+  const errs = [], n = (v, k, max) => { const x = Number(v); if (!Number.isFinite(x) || x < 0 || x > max) { errs.push(k); return 0; } return Math.round(x * 100) / 100; };
+  const allow = Array.isArray(b.allowlist) ? b.allowlist.map((a) => String(a).trim().toLowerCase()) : [];
+  if (allow.length > 200 || allow.some((a) => !/^0x[0-9a-f]{40}$/.test(a))) errs.push('allowlist');
+  const policy = {
+    maxPerTx: n(b.maxPerTx ?? DEFAULT_POLICY.maxPerTx, 'maxPerTx', 1e12), dailyCap: n(b.dailyCap ?? DEFAULT_POLICY.dailyCap, 'dailyCap', 1e12),
+    newAddressDelayMin: n(b.newAddressDelayMin ?? DEFAULT_POLICY.newAddressDelayMin, 'newAddressDelayMin', 525600),
+    allowlist: [...new Set(allow)], noUnlimitedApprove: b.noUnlimitedApprove !== false,
+  };
+  if (policy.dailyCap < policy.maxPerTx) errs.push('dailyCap<maxPerTx');
+  return { policy, errs };
+}
+async function handleV1(req, res, url) {
+  const p = url.pathname;
+  if (p === '/v1/check' && req.method === 'POST') {
+    if (limited('v1c:' + ip(req), 20, 60 * 1000)) return json(res, 429, { error: 'rate limited' }, { 'Retry-After': '60' });
+    let b; try { b = JSON.parse(await readBody(req, 8192)); } catch { return json(res, 400, { error: 'json' }); }
+    const chain = String(b.chain || '4663');
+    if (!['4663', '46630'].includes(chain)) return json(res, 400, { error: 'chain' });
+    const intent = b.intent && typeof b.intent === 'object' ? b.intent : null;
+    let pol = null;
+    if (intent?.policy) { const c = cleanPolicy(intent.policy); if (c.errs.length) return json(res, 400, { error: 'policy', fields: c.errs }); pol = c.policy; }
+    const pre = intent ? evaluate({ reply: String(intent.reply || '').slice(0, 4000), action: intent.action, policy: pol || undefined, spentToday: Number(intent.spentToday) || 0 }) : null;
+    let target = /^0x[0-9a-fA-F]{40}$/.test(b.address || '') ? b.address : pre ? (pre.intent.action === 'claim' ? RAILS.sliceClaim.address : pre.intent.recipient) : '';
+    let check = null;
+    if (target) { try { check = await checkContract(chain, target); } catch { check = null; } }
+    const contractCheck = check ? { ...check.contract, label: 'LIVE RPC', block: check.block, address: check.address } : (target ? { result: 'hold', rule: 'rpcUnavailable', key: 's.rpcUnavailable', label: 'LIVE RPC' } : null);
+    let rec = null;
+    if (check && b.record === true) rec = pub(await EVIDENCE.add(check, 'v1'));
+    if (!intent) {
+      if (!target) return json(res, 400, { error: 'address or intent required' });
+      return json(res, check ? 200 : 502, { verdict: contractCheck.result, contract: check, evidence: rec, label: 'LIVE RPC' });
+    }
+    const out = evaluate({ reply: String(intent.reply || '').slice(0, 4000), action: intent.action, policy: pol || undefined, spentToday: Number(intent.spentToday) || 0, contractCheck });
+    return json(res, 200, { verdict: out.verdict, results: out.results, intent: out.intent, contract: check, evidence: rec, labels: { provenance: 'SIM-TESTED', contract: 'LIVE RPC', policy: 'SIM-TESTED' } });
+  }
+  const m = p.match(/^\/v1\/evidence\/(4663|46630)\/(0x[0-9a-fA-F]{40})\/?$/);
+  if (m && req.method === 'GET') {
+    const recs = EVIDENCE.find(m[1], m[2]).map(pub);
+    return recs.length ? json(res, 200, { chain: Number(m[1]), address: m[2].toLowerCase(), count: recs.length, latest: recs[recs.length - 1], records: recs, chainIntegrity: EVIDENCE.verify() })
+      : json(res, 404, { error: 'no record', chain: Number(m[1]), address: m[2].toLowerCase(), hint: 'POST /api/verify or /v1/check with record:true' });
+  }
+  if (p === '/v1/evidence' && req.method === 'GET') return json(res, 200, { count: EVIDENCE.all().length, chainIntegrity: EVIDENCE.verify() });
+  if (p === '/v1/policy' && req.method === 'POST') {
+    let b; try { b = JSON.parse(await readBody(req, 16384)); } catch { return json(res, 400, { error: 'json' }); }
+    const { policy, errs } = cleanPolicy(b || {});
+    if (errs.length) return json(res, 400, { ok: false, error: 'invalid', fields: errs });
+    const body = JSON.stringify(policy, null, 2) + '\n', sha256 = createHash('sha256').update(body).digest('hex');
+    if (url.searchParams.get('download') === '1') return send(res, 200, body, { 'Content-Type': TYPES['.json'], 'Content-Disposition': 'attachment; filename="policy.json"', 'Cache-Control': 'no-store', 'X-Policy-Sha256': sha256 });
+    return json(res, 200, { ok: true, policy, sha256 });
   }
   return json(res, 404, { error: 'not found' });
 }
@@ -333,11 +410,20 @@ const server = http.createServer(async (req, res) => {
   try {
     if (p === '/admin' || p.startsWith('/admin/')) return await handleAdmin(req, res, url);
     if (p.startsWith('/api/')) return await handleApi(req, res, url);
+    if (p.startsWith('/v1/')) { if (mode === 'MAINTENANCE') return json(res, 503, { error: 'maintenance' }, { 'Retry-After': '3600' }); return await handleV1(req, res, url); }
     if (p === '/robots.txt') return send(res, 200, mode === 'LIVE' ? 'User-agent: *\nDisallow: /admin\n' : 'User-agent: *\nDisallow: /\n', { 'Content-Type': TYPES['.txt'] });
     // fonts stay reachable so the maintenance page renders in its own type
     if (p.startsWith('/fonts/')) { if (await serveFile(res, path.join(DIST, path.normalize(p).replace(/^([/\\])+/, '')))) return; }
     if (mode === 'MAINTENANCE') return await maintenancePage(res);
 
+    // SDK download: one file, its default gate URL is this site's own origin
+    if (p === '/sdk/limenia.py') {
+      const src = await readFile(path.join(DIST, 'sdk', 'limenia.py'), 'utf8').catch(() => null);
+      if (!src) return send(res, 404, 'Not found', { 'Content-Type': 'text/plain' });
+      const host = String(req.headers['x-forwarded-host'] || req.headers.host || 'localhost').replace(/[^A-Za-z0-9.:-]/g, '');
+      const proto = req.headers['x-forwarded-proto'] === 'https' || PROD ? 'https' : 'http';
+      return send(res, 200, src.replace('__LIMENIA_ORIGIN__', `${proto}://${host}`), { 'Content-Type': TYPES['.py'], 'Content-Disposition': 'attachment; filename="limenia.py"', 'Cache-Control': 'no-cache' });
+    }
     const m = p.match(/^\/c\/(4663|46630)\/([^/]+)\/?$/);
     if (m) return await evidencePage(res, m[1], m[2]);
     const key = p.replace(/\/+$/, '') || '/';

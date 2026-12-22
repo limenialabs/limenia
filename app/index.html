@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LIMENIA · App</title>
   <meta name="theme-color" content="#050505">
-  <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 21'%3E%3Crect width='15' height='21' fill='%23050505'/%3E%3Cg fill='%23EDEDE8'%3E%3Crect x='0.5' y='0.5' width='14' height='2.2' rx='1'/%3E%3Crect x='0.5' y='3' width='2.2' height='17' rx='1'/%3E%3Crect x='12.3' y='3' width='2.2' height='17' rx='1'/%3E%3C/g%3E%3C/svg%3E">
 </head>
 <body data-page="app">
@@ -38,17 +38,12 @@
           <button type="button" class="btn ghost" data-policy-export data-i18n="app.policy.export">Export policy.json</button>
           <label class="btn ghost file"><span data-i18n="app.policy.import">Import policy.json</span><input type="file" accept="application/json,.json" data-policy-import class="sr-only"></label>
         </div>
-        <div class="row full">
-          <button type="button" class="btn ghost" aria-disabled="true" aria-describedby="pub-note" data-i18n="app.policy.publish">Publish policy on chain</button>
-          <span class="chip planned" data-i18n="label.planned">PLANNED</span>
-          <p class="note" id="pub-note" data-i18n="app.write.needWallet">Writes need a connected wallet on the right network. On-chain publishing is planned.</p>
-        </div>
       </form>
     </section>
 
     <section role="tabpanel" id="p-verify" aria-labelledby="t-verify" class="panel" hidden>
       <h2 class="h3" data-i18n="app.verify.h">Verify a contract</h2>
-      <p class="note"><span class="chip planned" data-i18n="label.planned">PLANNED</span> <span data-i18n="verify.planned">Verification is planned. Nothing is submitted from this page yet.</span></p>
+      <p class="note" data-i18n="app.verify.p">Check any contract on Verify. The record is stored on this server and gets its own evidence page.</p>
       <p><a class="btn ghost" href="/verify" data-i18n="app.verify.go">Open Verify</a></p>
     </section>
 

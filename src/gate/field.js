@@ -1,4 +1,4 @@
-// Instanced halftone dot field. One WebGL context, one fixed canvas. CPU does no per-dot work:
+// Instanced halftone dot field (KONSEP §1). One WebGL context, one fixed canvas. CPU does no per-dot work:
 // uniforms only per frame. gsap.ticker is the only clock (the caller drives render()).
 import * as THREE from 'three';
 import { lattice, gatePlate, figToPx, pxToFig, samplePlate, CENTROID } from './plates.js';
@@ -58,7 +58,7 @@ void main(){
     rMul *= 1.0 + 0.42 * prof; T += 0.14 * prof;
   }
 
-  // verdict states, per part
+  // verdict states, per part (KONSEP §2.2–2.5)
   if (part > 0.5 && part < 3.5) {
     int pi = int(part + 0.5);
     vec4 st = uPart[pi];
