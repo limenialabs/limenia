@@ -107,7 +107,7 @@ In maintenance mode every public route answers `503` with `Retry-After`, and `/a
 | Contracts | Live rails + guard spec | Shared mainnet rails on Robinhood Chain (4663): SliceClaim `0xbdfda35a9ad5d5187aa42ac162faa332f390fe39` and AnswerEscrow `0xca2402fc4c50b1617d8d70c2cc495945ea5e2723`. The policy guard itself is specification only, not deployed, not audited. |
 | On-chain publishing | None | Nothing is published on-chain by this repository. |
 | Python client and SDK | None | No package is published anywhere. Do not install anything under this name. |
-| Token | None | No token, no ticker, no contract address. |
+| Token | Live | Official $LIMENIA on Robinhood Chain (chain 4663): `0x0e827a780ccbd618e220b2b0b4471cbc99c93649`. See Official token — anti-clone below. |
 
 ## What LIMENIA does not do
 
