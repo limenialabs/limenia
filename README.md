@@ -4,7 +4,7 @@ One gate, two questions: **what can this contract do**, and **what may this agen
 
 This repository is the core gate: the web surface, the in-browser demo **"Slip it past the gate"**, the `/app`, `/verify` and `/docs` pages, the evidence pages under `/c/<chain>/<address>`, and the Node server that serves them.
 
-> Pre-release. Not audited. Do not protect real funds with LIMENIA yet. No token exists.
+> Pre-release. Not audited. Do not protect real funds with LIMENIA yet.
 
 ## The three checks
 
@@ -42,7 +42,7 @@ The same engine is used by the `/app` policy, verify and attack-lab tabs, by `/v
 | `server/` | Node server: static files, public API, live RPC checks, optional concierge, private operator panel (disabled unless configured). |
 | `server/chain.js` | Read-only chain checks and the live mainnet rails reader. |
 | `server/lib/` | The gate engine and hidden-instruction encoders shared with the browser demo. |
-| `config/site.json` | Public slots only: empty ticker and contract-address slots, empty social slots, demo policy defaults. |
+| `config/site.json` | Public slots only: public ticker/contract-address/social slots (live values served by the site config), demo policy defaults. |
 | `public/i18n/` | English, Simplified Chinese (`zh-Hans`) and Korean (`ko`). |
 | `public/fonts/` | Self-hosted fonts. |
 | `data/state.json` | Server mode, `DEVELOPMENT` by default. |
@@ -99,7 +99,7 @@ In maintenance mode every public route answers `503` with `Retry-After`, and `/a
 
 | Surface | Status | What is real today |
 | --- | --- | --- |
-| Web surface | Built, in maintenance, not public | Runs locally; no website is open to the public yet. |
+| Web surface | Live | https://limenia.xyz |
 | Browser demo | Works without a wallet | Simulated in this browser against seeded examples. Nothing is sent to a chain. |
 | Evidence pages | Server records | Show evidence records created by live RPC checks. Nothing is published on-chain by this repository. |
 | Registry data | Server records | Records created by the verify flow; demo fixtures stay labelled as simulation. |
@@ -116,6 +116,18 @@ In maintenance mode every public route answers `503` with `Retry-After`, and `/a
 - `SIM-TESTED` means tested in simulation. It is evidence, not proof.
 - The token never changes a verdict. Verdicts are the same for everyone, holder or not.
 - It is pre-release and not audited. Do not protect real funds with it yet.
+
+## Official token — anti-clone
+
+The only official LIMENIA token is **$LIMENIA** on Robinhood Chain (chain 4663):
+
+`0x0e827a780ccbd618e220b2b0b4471cbc99c93649`
+
+- Website: https://limenia.xyz
+- X: https://x.com/limeniahq
+- GitHub: https://github.com/limenialabs
+
+Any other contract address using the LIMENIA name or ticker is not the official token. Always verify the address above character by character before buying or signing. This address is also published on the official website config at https://limenia.xyz/api/config.
 
 ## Security
 
