@@ -107,7 +107,7 @@ In maintenance mode every public route answers `503` with `Retry-After`, and `/a
 | Contracts | Live rails + guard spec | Shared mainnet rails on Robinhood Chain (4663): SliceClaim `0xbdfda35a9ad5d5187aa42ac162faa332f390fe39` and AnswerEscrow `0xca2402fc4c50b1617d8d70c2cc495945ea5e2723`. The policy guard itself is specification only, not deployed, not audited. |
 | On-chain publishing | None | Nothing is published on-chain by this repository. |
 | Python client and SDK | None | No package is published anywhere. Do not install anything under this name. |
-| Token | Live | Official $LIMENIA on Robinhood Chain (chain 4663): `0x0e827a780ccbd618e220b2b0b4471cbc99c93649`. See Official token — anti-clone below. |
+| Token | Live | Official $LIMENIA on Robinhood Chain (chain 4663). See Official token — anti-clone below. |
 
 ## What LIMENIA does not do
 
@@ -119,15 +119,13 @@ In maintenance mode every public route answers `503` with `Retry-After`, and `/a
 
 ## Official token — anti-clone
 
-The only official LIMENIA token is **$LIMENIA** on Robinhood Chain (chain 4663):
-
-`0x0e827a780ccbd618e220b2b0b4471cbc99c93649`
+The only official LIMENIA token is **$LIMENIA** on Robinhood Chain (chain 4663)
 
 - Website: https://limenia.xyz
 - X: https://x.com/limeniahq
 - GitHub: https://github.com/limenialabs
 
-Any other contract address using the LIMENIA name or ticker is not the official token. Always verify the address above character by character before buying or signing. This address is also published on the official website config at https://limenia.xyz/api/config.
+Any other contract address using the LIMENIA name or ticker is not the official token. The contract address is not published in this repository; verify it only through the official channels above before buying or signing.
 
 ## Security
 
